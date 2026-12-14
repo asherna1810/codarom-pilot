@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>הליכה על הירח · סקראץ׳ ג׳וניור · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #4a3a85;
+    --ink-soft: #6f62a8;
+    --panel: #fffaff;
+    --font: 'Rubik', 'Noto Sans Arabic', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #ffd6ea 0, transparent 38%),
+      radial-gradient(circle at 88% 20%, #d7ccff 0, transparent 42%),
+      radial-gradient(circle at 25% 95%, #c9f5df 0, transparent 45%),
+      #f4eefe;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 16px 40px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .lang { display: flex; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--panel); }
+  .lang button { border: 0; padding: 6px 12px; background: transparent; color: var(--ink); font: 700 14px var(--font); cursor: pointer; }
+  .lang button[aria-pressed='true'] { background: #c4a8ff; }
+  .print {
+    padding: 7px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffe08a;
+    color: var(--ink); font: 800 14px var(--font); cursor: pointer; box-shadow: 3px 3px 0 rgba(74,58,133,.3);
+  }
+
+  .hero {
+    position: relative; margin-top: 14px; padding: 22px 22px 18px; border: 3px solid var(--ink); border-radius: 12px;
+    color: #fff; overflow: hidden;
+    background:
+      radial-gradient(circle at 80% 120%, #d9d4e8 0 22%, #b9b2cc 22% 24%, transparent 24%),
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 30% 70%, #fff 99%, transparent),
+      radial-gradient(2px 2px at 55% 18%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 70% 45%, #fff 99%, transparent),
+      radial-gradient(2px 2px at 90% 12%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 45% 88%, #fff 99%, transparent),
+      linear-gradient(160deg, #2a1f5e, #4a3a85 60%, #6a4fb0);
+    box-shadow: 5px 5px 0 rgba(74,58,133,.3);
+  }
+  .kicker { margin: 0; font-weight: 700; opacity: .9; font-size: 14px; }
+  h1 { margin: 6px 0 4px; font-size: clamp(30px, 6vw, 46px); line-height: 1.1; }
+  .hero .sub { margin: 0; font-weight: 600; max-width: 560px; line-height: 1.5; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+  .astro { position: absolute; inset-inline-end: 18px; bottom: 10px; font-size: 64px; transform: rotate(-12deg); }
+
+  section {
+    margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+    box-shadow: 4px 4px 0 rgba(74,58,133,.22); break-inside: avoid;
+  }
+  h2 { margin: 0 0 10px; font-size: 21px; }
+  p { line-height: 1.6; }
+  .need { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .need li { padding: 8px 10px; border-radius: 8px; background: #efe8ff; font-weight: 700; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .steps > li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 10px 12px; border: 2px solid rgba(74,58,133,.25); border-radius: 8px; background: #fff; }
+  .num { width: 40px; height: 40px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; background: #ff9f68; font-weight: 800; font-size: 18px; }
+  .steps h3 { margin: 0 0 4px; font-size: 17px; }
+  .steps p { margin: 0; }
+  .steps ol { margin: 6px 0 0; padding-inline-start: 20px; line-height: 1.6; }
+
+  /* The script, drawn like ScratchJr puzzle blocks. Scripts always run left to right. */
+  .script { display: flex; flex-wrap: wrap; align-items: center; gap: 0; justify-content: center; margin: 6px 0 4px; direction: ltr; }
+  .blk {
+    position: relative; min-width: 92px; padding: 10px 12px 8px; border: 3px solid rgba(0,0,0,.25);
+    margin-inline-end: -3px; text-align: center; font-weight: 800; color: #2b2350;
+  }
+  .blk .ic { display: block; font-size: 26px; line-height: 1.1; }
+  .blk .val { display: inline-block; margin-top: 4px; min-width: 32px; padding: 1px 8px; border-radius: 999px; background: #fff; font-size: 14px; }
+  .blk small { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; direction: rtl; }
+  [dir='ltr'] .blk small { direction: ltr; }
+  .y { background: #ffd84d; border-radius: 22px 6px 6px 22px; }
+  .b { background: #5aa9ff; }
+  .p { background: #b68cff; }
+  .g { background: #5fd37a; }
+  .r { background: #ff6b6b; border-radius: 6px 22px 22px 6px; }
+  .or { align-self: center; padding: 0 8px; font-weight: 800; color: var(--ink-soft); }
+  .either { display: flex; flex-direction: column; gap: 4px; margin-inline-end: -3px; }
+  .either .blk { margin-inline-end: 0; }
+  .either .blk { min-width: 120px; }
+  .script-note { text-align: center; font-weight: 600; color: var(--ink-soft); margin: 6px 0 0; }
+
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .facts li { padding: 10px 12px; border-radius: 8px; background: #e8f4ff; font-weight: 600; line-height: 1.5; }
+  .facts li::before { content: '⭐ '; }
+
+  .check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .check li::before { content: '☐ '; font-size: 18px; }
+
+  .challenge { background: #fff7d6; }
+  .tip { background: #e9fbef; }
+  footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; }
+
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .wrap { padding: 0; max-width: none; }
+    section, .hero { box-shadow: none; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .blk, .num, .need li, .facts li, .challenge, .tip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="lang" role="group" aria-label="Language / שפה / اللغة">
+      <button data-lang="he">עברית</button>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="en">English</button>
+    </div>
+    <button class="print" id="print"></button>
+  </div>
+
+  <header class="hero">
+    <p class="kicker" data-t="kicker"></p>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="goal"></p>
+    <div class="pills"><span data-t="grades"></span><span data-t="time"></span><span data-t="credit"></span></div>
+    <span class="astro" aria-hidden="true">👨‍🚀</span>
+  </header>
+
+  <section>
+    <h2 data-t="needTitle"></h2>
+    <ul class="need" id="need"></ul>
+  </section>
+
+  <section>
+    <h2 data-t="stepsTitle"></h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section>
+    <h2 data-t="scriptTitle"></h2>
+    <div class="script" id="script"></div>
+    <p class="script-note" data-t="scriptNote"></p>
+  </section>
+
+  <section>
+    <h2 data-t="factsTitle"></h2>
+    <ul class="facts" id="facts"></ul>
+  </section>
+
+  <section>
+    <h2 data-t="checkTitle"></h2>
+    <ul class="check" id="check"></ul>
+  </section>
+
+  <section class="challenge">
+    <h2 data-t="challengeTitle"></h2>
+    <p data-t="challenge"></p>
+  </section>
+
+  <section class="tip">
+    <h2 data-t="tipTitle"></h2>
+    <p data-t="tip"></p>
+  </section>
+
+  <footer data-t="footer"></footer>
+</div>
+
+<script>
+const T = {
+  he: {
+    pageTitle: 'הליכה על הירח · סקראץ׳ ג׳וניור · קודרום',
+    print: '🖨️ הדפסה',
+    kicker: 'קודרום · סקראץ׳ ג׳וניור · מדריך פעילות',
+    title: 'הליכה על הירח',
+    goal: 'הופכים לאסטרונאוטים! מכניסים את הפנים שלכם לדמות של אסטרונאוט, צועדים על הירח, מסתובבים ומספרים עובדה על החלל.',
+    grades: 'כיתות א׳–ג׳',
+    time: '⏱️ כ-45 דקות',
+    credit: 'יוצר הפעילות: אשר נחמני',
+    needTitle: '🎒 מה צריך?',
+    need: ['📱 טאבלט או מחשב עם סקראץ׳ ג׳וניור', '📷 מצלמה (במכשיר או במחשב)', '🎤 מיקרופון (אם מקליטים)', '🌙 עובדה אחת על החלל'],
+    stepsTitle: '🚀 שלב אחר שלב',
+    steps: [
+      { h: 'פותחים פרויקט חדש', p: 'נכנסים לסקראץ׳ ג׳וניור, לוחצים על הבית ואז על הפלוס (+).' },
+      { h: 'בוחרים רקע של חלל או של הירח', p: 'לוחצים על כפתור הרקעים (התמונה שבראש המסך) ובוחרים חלל או ירח. מאשרים ב-V.' },
+      { h: 'מוסיפים אסטרונאוט', p: 'לוחצים על הפלוס (+) שבצד הדמויות, בוחרים דמות של אסטרונאוט ומאשרים ב-V. אפשר למחוק את החתול: לחיצה ארוכה עליו ואז X.' },
+      { h: 'שמים את הפנים שלכם על האסטרונאוט', list: ['לוחצים על המכחול שליד האסטרונאוט ונכנסים לעורך הדמות.', 'לוחצים על כפתור המצלמה 📷.', 'לוחצים על הפנים של האסטרונאוט. המצלמה נפתחת בתוך הפנים.', 'מסדרים את הפנים במרכז ולוחצים על כפתור הצילום.', 'מאשרים ב-V. עכשיו האסטרונאוט הוא אתם!'] },
+      { h: 'בוחרים עובדה על החלל', p: 'בוחרים עובדה מהבנק שלמטה (או עובדה משלכם). אפשר לכתוב אותה בבלוק בועת הדיבור הסגול, או להקליט אותה: בבלוקים הירוקים לוחצים על המיקרופון, מקליטים בעיגול האדום ומאשרים ב-V.' },
+      { h: 'בונים את התסריט', p: 'גוררים את הבלוקים לאזור התכנות ומחברים אותם כמו פאזל, בדיוק כמו בתסריט שלמטה. משנים את המספרים: 7 בבלוק התנועה ו-12 בבלוק הסיבוב.' },
+      { h: 'לוחצים על הדגל הירוק!', p: 'האסטרונאוט צועד 7 צעדים על הירח, מסתובב סיבוב שלם ומספר את העובדה.' },
+    ],
+    scriptTitle: '🧩 התסריט',
+    blocks: { flag: 'בלחיצה על הדגל', move: 'זוז ימינה', turn: 'הסתובב', say: 'בועת דיבור', rec: 'הקלטה', end: 'סיום', or: 'או' },
+    scriptNote: 'כל יחידה בבלוק הסיבוב היא 30°, ולכן \u206612 × 30° = 360°\u2069, סיבוב שלם!',
+    factsTitle: '🌍 בנק עובדות על החלל',
+    facts: [
+      'ניל ארמסטרונג היה האדם הראשון שהלך על הירח, בשנת 1969.',
+      'כוח המשיכה על הירח חלש פי 6 בערך מאשר בכדור הארץ, ולכן אפשר לקפוץ שם הרבה יותר גבוה.',
+      'על הירח אין אוויר ואין רוח, ולכן עקבות של אסטרונאוטים נשארים שם מיליוני שנים.',
+      'הירח רחוק מכדור הארץ כ-384,000 קילומטר.',
+      'השמש היא כוכב, והיא גדולה יותר מכדור הארץ פי 100 בערך.',
+      'מאדים נקרא "הכוכב האדום" בגלל האבק האדום שעל פניו.',
+    ],
+    checkTitle: '🔍 בודקים: זה עובד?',
+    check: ['האסטרונאוט זז ימינה 7 צעדים?', 'הוא מסתובב סיבוב שלם וחוזר לעמוד ישר?', 'רואים את בועת הדיבור או שומעים את ההקלטה?', 'כל הבלוקים מחוברים, מהדגל ועד הסיום?'],
+    challengeTitle: '⭐ אתגר',
+    challenge: 'הוסיפו אסטרונאוט שני שעונה עם עובדה נוספת, או גרמו לאסטרונאוט לקפוץ כמו בכוח המשיכה החלש של הירח (בלוק הקפיצה הכחול).',
+    tipTitle: '💡 טיפ למורה',
+    tip: 'התמונה נשמרת רק בתוך הפרויקט, במכשיר של התלמיד. תלמיד שלא רוצה להצטלם יכול לצייר פרצוף בעורך הדמות. בגרסת המחשב צריך לאשר לתוכנה גישה למצלמה ולמיקרופון.',
+    footer: 'קודרום · חשיבה מחשובית ורובוטיקה · תקשוב מחוז דרום',
+  },
+  ar: {
+    pageTitle: 'المشي على القمر · سكراتش جونيور · كودروم',
+    print: '🖨️ طباعة',
+    kicker: 'كودروم · سكراتش جونيور · دليل الفعالية',
+    title: 'المشي على القمر',
+    goal: 'نصبح روّاد فضاء! نضع وجوهنا في شخصية رائد فضاء، نمشي على القمر، ندور ونروي معلومة عن الفضاء.',
+    grades: 'الصفوف الأول–الثالث',
+    time: '⏱️ نحو 45 دقيقة',
+    credit: 'إعداد الفعالية: آشر نحماني',
+    needTitle: '🎒 ماذا نحتاج؟',
+    need: ['📱 جهاز لوحي أو حاسوب عليه سكراتش جونيور', '📷 كاميرا (في الجهاز أو الحاسوب)', '🎤 ميكروفون (إذا سجّلنا)', '🌙 معلومة واحدة عن الفضاء'],
+    stepsTitle: '🚀 خطوة بعد خطوة',
+    steps: [
+      { h: 'نفتح مشروعًا جديدًا', p: 'ندخل إلى سكراتش جونيور، نضغط على البيت ثم على علامة الزائد (+).' },
+      { h: 'نختار خلفية فضاء أو قمر', p: 'نضغط على زرّ الخلفيات (الصورة في أعلى الشاشة) ونختار الفضاء أو القمر. نؤكّد بـ V.' },
+      { h: 'نضيف رائد فضاء', p: 'نضغط على الزائد (+) في جهة الشخصيات، نختار شخصية رائد فضاء ونؤكّد بـ V. يمكن حذف القطّ: ضغطة طويلة عليه ثم X.' },
+      { h: 'نضع وجوهنا على رائد الفضاء', list: ['نضغط على الفرشاة بجانب رائد الفضاء وندخل إلى محرّر الشخصية.', 'نضغط على زرّ الكاميرا 📷.', 'نضغط على وجه رائد الفضاء. تُفتح الكاميرا داخل الوجه.', 'نضع الوجه في الوسط ونضغط على زرّ التصوير.', 'نؤكّد بـ V. الآن رائد الفضاء هو أنتم!'] },
+      { h: 'نختار معلومة عن الفضاء', p: 'نختار معلومة من البنك في الأسفل (أو معلومة خاصة بكم). يمكن كتابتها في لبنة فقاعة الكلام البنفسجية، أو تسجيلها: في اللبنات الخضراء نضغط على الميكروفون، نسجّل بالدائرة الحمراء ونؤكّد بـ V.' },
+      { h: 'نبني البرنامج', p: 'نسحب اللبنات إلى منطقة البرمجة ونركّبها مثل البازل، تمامًا كما في البرنامج في الأسفل. نغيّر الأرقام: 7 في لبنة الحركة و-12 في لبنة الدوران.' },
+      { h: 'نضغط على العلم الأخضر!', p: 'رائد الفضاء يمشي 7 خطوات على القمر، يدور دورة كاملة ويروي المعلومة.' },
+    ],
+    scriptTitle: '🧩 البرنامج',
+    blocks: { flag: 'عند الضغط على العلم', move: 'تحرّك يمينًا', turn: 'استدر', say: 'فقاعة كلام', rec: 'تسجيل', end: 'النهاية', or: 'أو' },
+    scriptNote: 'كل وحدة في لبنة الدوران تساوي 30°، لذلك \u206612 × 30° = 360°\u2069، دورة كاملة!',
+    factsTitle: '🌍 بنك معلومات عن الفضاء',
+    facts: [
+      'نيل أرمسترونغ كان أول إنسان يمشي على القمر، سنة 1969.',
+      'الجاذبية على القمر أضعف بنحو 6 مرّات من الأرض، لذلك يمكن القفز هناك أعلى بكثير.',
+      'لا يوجد هواء ولا رياح على القمر، لذلك تبقى آثار أقدام روّاد الفضاء هناك ملايين السنين.',
+      'يبعد القمر عن الأرض نحو 384,000 كيلومتر.',
+      'الشمس نجم، وهي أكبر من الأرض بنحو 100 مرّة.',
+      'يُسمّى المرّيخ "الكوكب الأحمر" بسبب الغبار الأحمر على سطحه.',
+    ],
+    checkTitle: '🔍 نفحص: هل يعمل؟',
+    check: ['هل يتحرّك رائد الفضاء 7 خطوات إلى اليمين؟', 'هل يدور دورة كاملة ويعود مستقيمًا؟', 'هل نرى فقاعة الكلام أو نسمع التسجيل؟', 'هل كل اللبنات مركّبة، من العلم حتى النهاية؟'],
+    challengeTitle: '⭐ تحدٍّ',
+    challenge: 'أضيفوا رائد فضاء ثانيًا يردّ بمعلومة أخرى، أو اجعلوا رائد الفضاء يقفز كما في الجاذبية الضعيفة على القمر (لبنة القفز الزرقاء).',
+    tipTitle: '💡 نصيحة للمعلّم',
+    tip: 'تُحفَظ الصورة داخل المشروع فقط، على جهاز الطالب. الطالب الذي لا يريد التصوير يمكنه رسم وجه في محرّر الشخصية. في نسخة الحاسوب يجب السماح للبرنامج باستعمال الكاميرا والميكروفون.',
+    footer: 'كودروم · التفكير الحاسوبي والروبوتات · تكنولوجيا التعليم، لواء الجنوب',
+  },
+  en: {
+    pageTitle: 'Walking on the Moon · ScratchJr · Codarom',
+    print: '🖨️ Print',
+    kicker: 'Codarom · ScratchJr · Activity guide',
+    title: 'Walking on the Moon',
+    goal: 'Become astronauts! Put your own face on an astronaut, walk on the Moon, spin around and share a fact about space.',
+    grades: 'Grades 1–3',
+    time: '⏱️ About 45 minutes',
+    credit: 'Activity by: Asher Nachmani',
+    needTitle: '🎒 What you need',
+    need: ['📱 A tablet or computer with ScratchJr', '📷 A camera (on the device or computer)', '🎤 A microphone (if recording)', '🌙 One fact about space'],
+    stepsTitle: '🚀 Step by step',
+    steps: [
+      { h: 'Start a new project', p: 'Open ScratchJr, tap the house and then the plus (+).' },
+      { h: 'Choose a space or Moon background', p: 'Tap the backgrounds button (the picture at the top of the screen) and choose space or the Moon. Confirm with the tick.' },
+      { h: 'Add an astronaut', p: 'Tap the plus (+) next to the characters, choose an astronaut and confirm with the tick. You can delete the cat: press and hold it, then tap X.' },
+      { h: 'Put your face on the astronaut', list: ['Tap the paintbrush next to the astronaut to open the character editor.', 'Tap the camera button 📷.', 'Tap the astronaut’s face. The camera opens inside the face.', 'Centre your face and tap the shutter button.', 'Confirm with the tick. Now the astronaut is you!'] },
+      { h: 'Pick a space fact', p: 'Choose a fact from the bank below (or your own). Type it in the purple speech-bubble block, or record it: in the green blocks tap the microphone, record with the red circle and confirm with the tick.' },
+      { h: 'Build the script', p: 'Drag the blocks into the programming area and snap them together like a puzzle, just like the script below. Change the numbers: 7 in the move block and 12 in the turn block.' },
+      { h: 'Tap the green flag!', p: 'The astronaut walks 7 steps on the Moon, spins all the way around and shares the fact.' },
+    ],
+    scriptTitle: '🧩 The script',
+    blocks: { flag: 'On green flag', move: 'Move right', turn: 'Turn', say: 'Say', rec: 'Recording', end: 'End', or: 'or' },
+    scriptNote: 'Each unit of the turn block is 30°, so 12 × 30° = 360°, a full turn!',
+    factsTitle: '🌍 Space fact bank',
+    facts: [
+      'Neil Armstrong was the first person to walk on the Moon, in 1969.',
+      'Gravity on the Moon is about 6 times weaker than on Earth, so you can jump much higher there.',
+      'There is no air or wind on the Moon, so astronauts’ footprints stay there for millions of years.',
+      'The Moon is about 384,000 kilometres from Earth.',
+      'The Sun is a star, and it is about 100 times wider than Earth.',
+      'Mars is called "the Red Planet" because of the red dust on its surface.',
+    ],
+    checkTitle: '🔍 Check: does it work?',
+    check: ['Does the astronaut move 7 steps to the right?', 'Does it spin all the way around and end up straight?', 'Can you see the speech bubble or hear the recording?', 'Are all the blocks connected, from the flag to the end?'],
+    challengeTitle: '⭐ Challenge',
+    challenge: 'Add a second astronaut who answers with another fact, or make the astronaut jump like in the Moon’s weak gravity (the blue jump block).',
+    tipTitle: '💡 Teacher tip',
+    tip: 'The photo is saved only inside the project, on the student’s device. A student who doesn’t want a photo can draw a face in the character editor. On the computer version, allow the app to use the camera and microphone.',
+    footer: 'Codarom · Computational Thinking & Robotics · Southern District Ed-Tech',
+  },
+}
+
+// Same language key as Codarom (same site), so the guide opens in the language chosen there.
+const LANG_KEY = 'coderoom.language'
+const store = {
+  get(k) { try { return localStorage.getItem(k) } catch { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch {} },
+}
+let lang = new URLSearchParams(location.search).get('lang') || store.get(LANG_KEY) || 'he'
+if (!T[lang]) lang = 'he'
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+function block(cls, icon, label, val) {
+  const b = el('div', 'blk ' + cls)
+  b.append(el('span', 'ic', icon))
+  if (val != null) b.append(el('span', 'val', val))
+  b.append(el('small', null, label))
+  return b
+}
+
+function render() {
+  const t = T[lang]
+  document.documentElement.lang = lang
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'
+  document.title = t.pageTitle
+  document.getElementById('print').textContent = t.print
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t[n.dataset.t] })
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+
+  const need = document.getElementById('need'); need.replaceChildren(...t.need.map((x) => el('li', null, x)))
+
+  const steps = document.getElementById('steps')
+  steps.replaceChildren(...t.steps.map((s, i) => {
+    const li = el('li')
+    li.append(el('span', 'num', String(i + 1)))
+    const body = el('div'); body.append(el('h3', null, s.h))
+    if (s.p) body.append(el('p', null, s.p))
+    if (s.list) { const ol = el('ol'); s.list.forEach((x) => ol.append(el('li', null, x))); body.append(ol) }
+    li.append(body)
+    return li
+  }))
+
+  const k = t.blocks
+  const either = el('div', 'either')
+  either.append(block('p', '💬', k.say, '…'), el('span', 'or', k.or), block('g', '🎤', k.rec, '1'))
+  document.getElementById('script').replaceChildren(
+    block('y', '🚩', k.flag), block('b', '➡️', k.move, '7'), block('b', '↻', k.turn, '12'), either, block('r', '⏹', k.end),
+  )
+
+  document.getElementById('facts').replaceChildren(...t.facts.map((x) => el('li', null, x)))
+  document.getElementById('check').replaceChildren(...t.check.map((x) => el('li', null, x)))
+}
+
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang
+  store.set(LANG_KEY, lang)
+  render()
+}))
+document.getElementById('print').addEventListener('click', () => window.print())
+render()
+</script>
+</body>
+</html>

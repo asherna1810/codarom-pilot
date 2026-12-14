@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>פרומפט ליצירת סרטוני הדרכה ב-Gemini או ב-Claude · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #4a3a85;
+    --ink-soft: #6f62a8;
+    --panel: #fffaff;
+    --font: 'Rubik', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #ffd6ea 0, transparent 38%),
+      radial-gradient(circle at 88% 20%, #d7ccff 0, transparent 42%),
+      radial-gradient(circle at 25% 95%, #c9f5df 0, transparent 45%),
+      #f4eefe;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 16px 40px; }
+  .hero {
+    margin-top: 4px; padding: 22px; border: 3px solid var(--ink); border-radius: 12px; color: #fff;
+    background: linear-gradient(160deg, #2a1f5e, #4a3a85 60%, #6a4fb0);
+    box-shadow: 5px 5px 0 rgba(74,58,133,.3);
+  }
+  .kicker { margin: 0; font-weight: 700; opacity: .9; font-size: 14px; }
+  h1 { margin: 6px 0 8px; font-size: clamp(26px, 5vw, 40px); line-height: 1.15; }
+  .hero p { margin: 0; font-weight: 600; line-height: 1.55; max-width: 640px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+  section {
+    margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+    box-shadow: 4px 4px 0 rgba(74,58,133,.22);
+  }
+  h2 { margin: 2px 0 10px; font-size: 21px; }
+  ol.steps { margin: 0; padding-inline-start: 22px; line-height: 1.6; }
+  ol.steps li { margin-bottom: 6px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .btn {
+    display: inline-block; padding: 8px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffe08a;
+    color: var(--ink); font: 800 15px var(--font); text-decoration: none; cursor: pointer; box-shadow: 3px 3px 0 rgba(74,58,133,.3);
+  }
+  .btn--pink { background: #ff9ed1; }
+  .prompt-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  pre {
+    margin: 10px 0 0; padding: 14px 16px; border: 2px dashed var(--ink-soft); border-radius: 8px; background: #fff;
+    white-space: pre-wrap; font: 500 15px/1.7 var(--font); color: #2d2456; direction: rtl; text-align: right;
+  }
+  .note { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff1b8; color: #6b4a00; font-weight: 700; line-height: 1.5; }
+  footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="kicker">למורים · שבוע קוד דרום</p>
+    <h1>🎬 פרומפט ליצירת סרטוני הדרכה ב-Gemini או ב-Claude</h1>
+    <p>הבינה המלאכותית כותבת את התסריט, בונה את המצגת וכותבת את הקריינות. אתם מצרפים צילומי מסך אמיתיים, מאשרים, מקליטים והופכים לסרטון.</p>
+    <div class="pills">
+      <span>Gemini · Claude</span>
+      <span>סקראץ׳ וסקראץ׳ ג׳וניור</span>
+      <span>מאת: ג׳קלין היינה, מדריכת תקשוב מחוז דרום</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>איך עובדים?</h2>
+    <ol class="steps">
+      <li>מעתיקים את הפרומפט שלמטה ומחליפים את <b>[נושא]</b> בפעילות שלכם, למשל "משחק מבוך בסקראץ׳ ג׳וניור".</li>
+      <li>פותחים את <b>Gemini</b> (עם חשבון בית הספר) או את <b>Claude</b>, ומדביקים את הפרומפט. מצרפים את תמונת הרובוט המדריך ואת לוגו מחוז דרום.</li>
+      <li>הבינה המלאכותית לא יכולה לפתוח את התוכנה ולצלם בעצמה: היא תבקש רשימת צילומי מסך. מצלמים את המסך לפי הרשימה ומצרפים.</li>
+      <li>בודקים את טבלת השקפים שתתקבל, מתקנים ומאשרים.</li>
+      <li>מקבלים מצגת: ב-Gemini אפשר לייצא אותה ל-Google Slides, וב-Claude מקבלים קובץ PowerPoint. הקריינות כתובה בהערות של כל שקף.</li>
+      <li>הופכים לסרטון בחינם: ב-PowerPoint בוחרים "הקלטה", מקליטים את הקריינות שקף אחרי שקף, ואז "קובץ" ← "ייצוא" ← "צור סרטון וידאו".</li>
+    </ol>
+    <div class="tools">
+      <a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">פתיחת Gemini ↖</a>
+      <a class="btn" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">פתיחת Claude ↖</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="prompt-head">
+      <h2>הפרומפט</h2>
+      <button class="btn btn--pink" id="copy" type="button">📋 העתקת הפרומפט</button>
+    </div>
+<pre id="prompt">אתה עוזר למורה להפיק סרטון הדרכה מפורט על: [נושא, למשל: משחק מבוך בסקראץ' ג'וניור].
+
+קהל: תלמידי חינוך מיוחד שלא מכירים את התוכנה. מסבירים הכול צעד אחר צעד, בלי לדלג על שום שלב, כולל פתיחת התוכנה, פרויקט חדש והוספת דמות.
+
+חשוב: אין לך גישה לתוכנה ואינך יכול לצלם את המסך. אני אצרף צילומי מסך אמיתיים של הממשק. כתוב רק על דמויות, קוביות ולחצנים שרואים בצילומים. אם חסר לך צילום, בקש אותו ואל תמציא.
+
+מבנה הסרטון:
+1. שקף פתיחה: הרובוט המדריך, הלוגו של מחוז דרום, הכותרת "נבנה משחק [נושא]" והכיתוב "ברוכים הבאים לשבוע קוד דרום".
+2. שקף אחד לכל פעולה בודדת. בכל שקף: צילום מסך אמיתי של הממשק עם עיגול אדום על מה שלוחצים, כיתוב בפס כחול כהה, והקריינות.
+3. שקף סיום: התמונה והשם שלי, והמשפט "המשיכו להשתתף וליצור בשבוע קוד דרום!".
+
+סגנון:
+- הרובוט המדריך הקבוע (הכחול עם הפנים העגולות) בפינה השמאלית התחתונה בכל השקפים, והלוגו למעלה בשמאל. את שתי התמונות אני מצרף.
+- הקריינות בלשון זכר רבים ("לוחצים", "גוררים", "בחרו"), במשפטים קצרים, חמים וברורים.
+- בלי ציון גיל על השקפים. אם יש בועות דיבור, לכתוב בדיוק מה הילדים צריכים לכתוב בהן. תמיד לכלול את שלב השמירה והשיתוף.
+
+אופן העבודה:
+1. קודם כתוב לי רשימה ממוספרת של צילומי המסך שאתה צריך, לפי הסדר.
+2. אחרי שאצרף אותם, הכן טבלה: מספר שקף, הפעולה, איזה צילום, הכיתוב והקריינות המדויקת. ודא שהטבלה עקבית, בלי חזרות ובלי דמויות שמתחלפות באמצע. חכה לאישור שלי.
+3. אחרי האישור, בנה מצגת לפי הטבלה, עם העיגולים האדומים על הצילומים והקריינות בהערות הדובר של כל שקף.
+4. בסוף כתוב לי הוראות קצרות להפוך את המצגת לסרטון בכלים חינמיים: הקלטת הקריינות שקף אחרי שקף, מוזיקת רקע שקטה מספרייה חופשית, וייצוא לווידאו.
+5. בדוק את כל השקפים לפני שאתה שולח, ודווח לי על כל דבר שלא הצלחת לעשות או שחסר לך.
+- בלי כלים או אפשרויות בתשלום.</pre>
+    <p class="note">💡 Gemini ו-Claude לא מייצרים את הסרטון המוקלט בעצמם. הם כותבים, בונים את המצגת ומכינים את הקריינות, ואתם מקליטים בקול שלכם.</p>
+  </section>
+
+  <footer>ג׳קלין היינה, מדריכת תקשוב מחוז דרום · המשיכו להשתתף וליצור בשבוע קוד דרום!</footer>
+</div>
+<script>
+  const btn = document.getElementById('copy')
+  btn.addEventListener('click', async () => {
+    const text = document.getElementById('prompt').innerText
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // Older browsers: select the text so the teacher can copy it by hand
+      const range = document.createRange()
+      range.selectNodeContents(document.getElementById('prompt'))
+      const sel = getSelection()
+      sel.removeAllRanges()
+      sel.addRange(range)
+    }
+    btn.textContent = '✅ הועתק!'
+    setTimeout(() => (btn.textContent = '📋 העתקת הפרומפט'), 2000)
+  })
+</script>
+</body>
+</html>

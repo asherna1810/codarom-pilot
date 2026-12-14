@@ -1,0 +1,19 @@
+{
+  "name": "codarom-pilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Codarom world: the game, multiplayer and the sharing wall in one Node server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.21.1",
+    "google-auth-library": "9.15.1",
+    "socket.io": "4.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

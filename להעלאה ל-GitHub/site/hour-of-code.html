@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>מפת משחקי שעת הקוד · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #4a3a85;
+    --ink-soft: #6f62a8;
+    --panel: #fffaff;
+    --path: #f3c89b;
+    --font: 'Rubik', 'Noto Sans Arabic', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #ffd6ea 0, transparent 40%),
+      radial-gradient(circle at 85% 30%, #d7ccff 0, transparent 45%),
+      radial-gradient(circle at 30% 90%, #c9f5df 0, transparent 45%),
+      #f4eefe;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
+  .top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .lang { display: flex; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--panel); }
+  .lang button {
+    border: 0; padding: 6px 12px; background: transparent; color: var(--ink);
+    font: 700 14px var(--font); cursor: pointer;
+  }
+  .lang button[aria-pressed='true'] { background: #c4a8ff; }
+  .progress {
+    padding: 6px 14px; border: 3px solid var(--ink); border-radius: 999px; background: #fff7d6;
+    font-weight: 800; font-size: 15px;
+  }
+  h1 {
+    margin: 18px 0 4px; text-align: center; font-size: clamp(26px, 5vw, 40px);
+    text-shadow: 3px 3px 0 #ffffff;
+  }
+  .sub { margin: 0 auto 14px; max-width: 640px; text-align: center; font-weight: 600; color: var(--ink-soft); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 18px; }
+  .filters button {
+    padding: 6px 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--panel);
+    color: var(--ink); font: 700 14px var(--font); cursor: pointer; box-shadow: 2px 2px 0 rgba(74,58,133,.25);
+  }
+  .filters button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+  .start, .finish {
+    width: max-content; margin: 0 auto; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 8px;
+    background: var(--panel); font-weight: 800; box-shadow: 4px 4px 0 rgba(74,58,133,.3);
+  }
+  .road { width: 14px; height: 34px; margin: 0 auto; background: repeating-linear-gradient(var(--path) 0 8px, transparent 8px 14px); }
+
+  .island {
+    position: relative; border: 4px solid var(--ink); border-radius: 28px; padding: 14px 16px 10px;
+    box-shadow: 8px 8px 0 rgba(74,58,133,.28); overflow: hidden;
+  }
+  .island::after { /* little voxel shore */
+    content: ''; position: absolute; inset: auto 0 0 0; height: 10px;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 14px, transparent 14px 28px);
+  }
+  .island h2 { margin: 0; font-size: 21px; display: flex; align-items: center; gap: 8px; }
+  .island h2 small { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .field { position: relative; margin-top: 6px; }
+  .field svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .pin {
+    position: absolute; transform: translate(-50%, -50%); width: 112px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); font-family: var(--font);
+    transition: opacity .2s;
+  }
+  .pin .dot {
+    position: relative; width: 54px; height: 54px; display: grid; place-items: center; font-size: 26px;
+    border: 3px solid var(--ink); border-radius: 12px; background: #fff;
+    box-shadow: 3px 3px 0 rgba(74,58,133,.35); transition: transform .12s;
+  }
+  .pin:hover .dot, .pin:focus-visible .dot { transform: translateY(-4px) rotate(-3deg); }
+  .pin .num {
+    position: absolute; top: -9px; inset-inline-start: -9px; min-width: 22px; height: 22px; padding: 0 4px;
+    display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 999px;
+    background: #ffe08a; font-size: 12px; font-weight: 800;
+  }
+  .pin.done .dot { background: #d9f7e4; }
+  .pin.done .dot::after {
+    content: '⭐'; position: absolute; bottom: -8px; inset-inline-end: -8px; font-size: 18px;
+  }
+  .pin .name {
+    font-size: 13px; font-weight: 800; line-height: 1.2; text-align: center;
+    background: rgba(255,250,255,.85); border-radius: 6px; padding: 1px 5px;
+  }
+  .pin.dim { opacity: .18; pointer-events: none; }
+
+  .card-back {
+    position: fixed; inset: 0; display: none; place-items: center; padding: 16px;
+    background: rgba(40, 26, 90, .45); z-index: 10;
+  }
+  .card-back.open { display: grid; }
+  .card {
+    width: min(420px, 100%); padding: 22px; border: 4px solid var(--ink); border-radius: 10px;
+    background: var(--panel); box-shadow: 8px 8px 0 rgba(74,58,133,.4); text-align: center;
+  }
+  .card .big { font-size: 46px; }
+  .card h3 { margin: 6px 0 10px; font-size: 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+  .chips span { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #efe8ff; font-size: 13px; font-weight: 700; }
+  .chips .new { background: #ffe08a; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .actions button, .actions a {
+    padding: 10px 18px; border: 3px solid var(--ink); border-radius: 6px; font: 800 16px var(--font);
+    color: var(--ink); background: var(--panel); cursor: pointer; text-decoration: none;
+    box-shadow: 3px 3px 0 rgba(74,58,133,.3);
+  }
+  .actions .go { background: #ff9ccf; flex: 1; }
+  .actions .mark[aria-pressed='true'] { background: #d9f7e4; }
+  footer { margin-top: 26px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  footer a { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .pin .dot { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="lang" role="group" aria-label="Language / שפה / اللغة">
+      <button data-lang="he" lang="he">עברית</button>
+      <button data-lang="ar" lang="ar">العربية</button>
+      <button data-lang="en" lang="en">English</button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="filters" id="filters"></div>
+
+  <div class="start" id="start"></div>
+  <div id="map"></div>
+  <div class="road"></div>
+  <div class="finish" id="finish"></div>
+
+  <footer id="credit"></footer>
+</div>
+
+<div class="card-back" id="cardBack">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="big" id="cardIcon"></div>
+    <h3 id="cardTitle"></h3>
+    <div class="chips" id="cardChips"></div>
+    <div class="actions">
+      <a class="go" id="cardGo" target="_blank" rel="noopener noreferrer"></a>
+      <button class="mark" id="cardMark"></button>
+      <button id="cardClose"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ * Hour of Code games map. The activities (titles, ages, links) come from the
+ * "שבוע שעת הקוד תשפ״ז" site of the Ministry of Education's Innovation & Technology
+ * administration: https://shaat-hakod-2026.sites.tab.bot/  — Arabic and English titles added here.
+ */
+const SOURCE = 'https://shaat-hakod-2026.sites.tab.bot/#activities'
+
+const UI = {
+  title: { he: 'מפת משחקי שעת הקוד', ar: 'خريطة ألعاب ساعة البرمجة', en: 'Hour of Code Games Map' },
+  subtitle: {
+    he: 'יוצאים למסע! בחרו תחנה במפה, פתחו את הפעילות וסמנו כוכב כשסיימתם.',
+    ar: 'هيّا ننطلق في رحلة! اختاروا محطة على الخريطة، افتحوا الفعالية وضعوا نجمة عندما تنتهون.',
+    en: 'Off on a journey! Pick a stop on the map, open the activity and mark a star when you finish.',
+  },
+  start: { he: '🚩 נקודת התחלה', ar: '🚩 نقطة البداية', en: '🚩 Start here' },
+  finish: { he: '🏁 סיימתם את המסע? כל הכבוד!', ar: '🏁 أنهيتم الرحلة؟ أحسنتم!', en: '🏁 Finished the journey? Well done!' },
+  progress: { he: '⭐ {n} מתוך {total}', ar: '⭐ {n} من {total}', en: '⭐ {n} of {total}' },
+  go: { he: 'לפעילות ↖', ar: 'إلى الفعالية ↖', en: 'Open activity ↗' },
+  mark: { he: '⭐ סיימתי', ar: '⭐ أنهيت', en: '⭐ I finished' },
+  marked: { he: '✔ סיימתי', ar: '✔ أنهيت', en: '✔ Finished' },
+  close: { he: 'סגור', ar: 'إغلاق', en: 'Close' },
+  newTag: { he: '✨ חדש השנה', ar: '✨ جديد هذا العام', en: '✨ New this year' },
+  activities: { he: 'פעילויות', ar: 'فعاليات', en: 'activities' },
+  credit: {
+    he: 'הפעילויות נאספו מאתר <a href="{src}" target="_blank" rel="noopener">שבוע שעת הקוד תשפ״ז</a> של מינהל חדשנות וטכנולוגיה, משרד החינוך.',
+    ar: 'جُمعت الفعاليات من موقع <a href="{src}" target="_blank" rel="noopener">أسبوع ساعة البرمجة 2026</a> التابع لإدارة الابتكار والتكنولوجيا، وزارة التربية والتعليم.',
+    en: 'Activities collected from the <a href="{src}" target="_blank" rel="noopener">Hour of Code Week 2026</a> site of the Ministry of Education\'s Innovation & Technology Administration.',
+  },
+}
+
+const FILTERS = [
+  { id: 'all', he: 'הכול', ar: 'الكل', en: 'All' },
+  { id: 'new', he: '✨ חדש השנה', ar: '✨ جديد هذا العام', en: '✨ New' },
+  { id: '1-3', he: 'א׳–ג׳', ar: 'الأول–الثالث', en: 'Grades 1–3' },
+  { id: '3-5', he: 'ג׳–ה׳', ar: 'الثالث–الخامس', en: 'Grades 3–5' },
+  { id: '4-6', he: 'ד׳–ו׳', ar: 'الرابع–السادس', en: 'Grades 4–6' },
+  { id: '7+', he: 'ז׳ ומעלה', ar: 'السابع فما فوق', en: 'Grade 7+' },
+  { id: 'skillz', he: 'סקילז', ar: 'Skillz', en: 'Skillz' },
+]
+
+const ISLANDS = [
+  { prefix: 's12', icon: '🌟', bg: '#fff1c9', he: 'אי החידושים: בינה מלאכותית', ar: 'جزيرة الجديد: الذكاء الاصطناعي', en: 'Island of New: AI' },
+  { prefix: 's13', icon: '🐣', bg: '#ffe0ee', he: 'אי הצעירים: כיתות א׳–ג׳', ar: 'جزيرة الصغار: الصفوف الأول–الثالث', en: 'Little Ones Island: grades 1–3' },
+  { prefix: 's14', icon: '🚀', bg: '#d6ecff', he: 'אי ההרפתקאות: כיתות ג׳–ה׳', ar: 'جزيرة المغامرات: الصفوف الثالث–الخامس', en: 'Adventure Island: grades 3–5' },
+  { prefix: 's15', icon: '🤖', bg: '#e6dcff', he: 'אי הרובוטים: כיתות ד׳–ו׳', ar: 'جزيرة الروبوتات: الصفوف الرابع–السادس', en: 'Robot Island: grades 4–6' },
+  { prefix: 's16', icon: '🌙', bg: '#d9f7e4', he: 'אי הגדולים: כיתה ז׳ ומעלה', ar: 'جزيرة الكبار: الصف السابع فما فوق', en: 'Big Kids Island: grade 7+' },
+  { prefix: 's17', icon: '🎓', bg: '#ffe6d1', he: 'אי סקילז: חשיבה מחשובית', ar: 'جزيرة Skillz: التفكير الحاسوبي', en: 'Skillz Island: computational thinking' },
+]
+
+// [id, he, ar, en, ages "a–b", grades, platform key, url, new?]
+const A = (id, he, ar, en, ages, grades, platform, url, isNew = false) => ({ id, he, ar, en, ages, grades, platform, url, isNew })
+const ACTIVITIES = [
+  A('s12_1', 'פאזלפרומפטר', 'بازل برومبتر', 'PuzzlePrompter', '6–8', ['new', '1-3'], 'ai', 'https://puzzelpromter.base44.app/', true),
+  A('s12_2', 'אלפא', 'ألفا', 'Alpha', '8–12', ['new', '3-5', '4-6'], 'ai', 'https://alphagame.base44.app/', true),
+  A('s12_3', 'מסעות הוויב', 'رحلات الفايب', 'Vibe Quests', '12+', ['new', '7+'], 'vibe', 'https://vibe-quests.base44.app/episode-map', true),
+  A('s12_4', 'שומרי הבינה', 'حُرّاس الذكاء', 'Guardians of AI', '8–12', ['new', '3-5', '4-6'], 'ai', 'https://guardians-of-ai.base44.app/', true),
+  A('s12_5', 'אתגר הבינה – מעבדת ההשפעה', 'تحدّي الذكاء – مختبر التأثير', 'AI Challenge – Impact Lab', '16+', ['new', '7+'], 'ailab', 'https://ai-impact-lab.base44.app/', true),
+  A('s12_6', 'חוקרי המציאות', 'باحثو الواقع', 'Reality Researchers', '9–12', ['new', '4-6'], 'critical', 'https://realityresearch.base44.app/', true),
+  A('s13_1', 'מסע בארץ הפלאות', 'رحلة في بلاد العجائب', 'Journey to Wonderland', '6–10', ['1-3'], 'interactive', 'https://wonderlandtravel.base44.app/'),
+  A('s13_2', 'לינוס הלמור', 'لينوس الليمور', 'Linus the Lemur', '6–8', ['1-3'], 'codemonkey', 'https://app.codemonkey.com/linus-the-lemur/computers/1?locale=he&signout=t'),
+  A('s13_3', 'בונים ונהנים', 'نبني ونستمتع', 'Beaver Achiever', '6–10', ['1-3'], 'codemonkey', 'https://app.codemonkey.com/beaver-achiever/hour-of-code/1'),
+  A('s13_4', 'קודמאנקי ג׳וניור', 'كود مانكي جونيور', 'CodeMonkey Jr.', '4–8', ['1-3'], 'codemonkeyjr', 'https://app.codemonkey.com/junior/chapters/sequencing/challenges/1?locale=he&signout=t'),
+  A('s13_5', 'דמיינו עולם', 'تخيّلوا عالمًا', 'Imagine a World', '7+', ['1-3', 'scratch'], 'scratch', 'https://scratch.mit.edu/projects/editor/?tutorial=imagine'),
+  A('s13_6', 'משחק הרפתקאה', 'لعبة مغامرة', 'Adventure Game', '7+', ['1-3', 'scratch'], 'scratch', 'https://scratch.mit.edu/projects/249143200/editor?tutorial=animate-an-adventure-game'),
+  A('s13_7', 'בואו נעוף', 'هيّا نطير', 'Make It Fly', '7+', ['1-3', 'scratch'], 'scratch', 'https://scratch.mit.edu/projects/editor/?tutorial=make-it-fly'),
+  A('s14_1', 'דודו מחשבת חישובים', 'دودو تحسب', 'Dodo Does Math', '8–11', ['3-5'], 'codemonkey', 'https://app.codemonkey.com/hour-of-code/dodo-does-math/challenges/1'),
+  A('s14_2', 'מסיבת ריקודים', 'حفلة الرقص', 'Dance Party', '8–18', ['3-5', '7+'], 'codeorg', 'https://studio.code.org/courses/dance-2019/units/1/lessons/1/levels/1?lang=he'),
+  A('s14_3', 'פלתורה: סיבה ותוצאה', 'بليثورا: السبب والنتيجة', 'Plethora: Cause and Effect', '8+', ['3-5'], 'plethora', 'https://www.iamplethora.com/he/%d7%a9%d7%a2%d7%aa-%d7%a7%d7%95%d7%93/'),
+  A('s14_4', 'בננה טיילס', 'بنانا تيلز', 'Banana Tales', '8–15', ['3-5'], 'codemonkey', 'https://app.codemonkey.com/banana-tales/challenges/1?locale=he&signout=t'),
+  A('s14_5', 'תעלומת העיר הדיגיטלית', 'لغز المدينة الرقمية', 'Mystery of the Digital City', '8–12', ['3-5'], 'interactive', 'https://digitalcity.base44.app/'),
+  A('s14_6', 'שלום עולם – אימוג׳י', 'مرحبًا يا عالم – إيموجي', 'Hello World – Emoji', '8+', ['3-5'], 'codeorg', 'https://studio.code.org/courses/hello-world-emoji-2021/units/1/lessons/1/levels/1?lang=he'),
+  A('s14_7', 'שלום עולם – כדורגל', 'مرحبًا يا عالم – كرة القدم', 'Hello World – Soccer', '8+', ['3-5'], 'codeorg', 'https://studio.code.org/courses/hello-world-soccer-2022/units/1/lessons/1/levels/1?lang=he'),
+  A('s14_8', 'מעצבי מיינקראפט', 'مصمّمو ماينكرافت', 'Minecraft Designers', '7–18', ['3-5', '7+'], 'minecraft', 'https://studio.code.org/courses/minecraft/units/1/lessons/1/levels/1?lang=he'),
+  A('s15_1', 'העין הבלשית: חקירה בפעולה', 'عين المحقّق: تحقيق في الميدان', 'Detective Eye: Investigation in Action', '9–15', ['4-6', '7+'], 'ai', 'https://detectiveeye.base44.app/'),
+  A('s15_2', 'מעבדת ההחלטות', 'مختبر القرارات', 'Decision Lab', '9–12', ['4-6'], 'ai', 'https://decisionlabai.base44.app/'),
+  A('s15_3', 'Two Truths & AI (אנגלית)', 'Two Truths & AI (بالإنجليزية)', 'Two Truths & AI', '8+', ['4-6', '7+'], 'commonsense', 'https://www.commonsense.org/games/two-truths-and-ai'),
+  A('s15_4', 'הינשוף וה-AI עושים סודות', 'البومة والذكاء الاصطناعي والأسرار', 'The Owl, the AI and the Secrets', '9–12', ['4-6'], 'codemonkeyai', 'https://app.codemonkey.com/courses/ai-mini-course?locale=he&signout=t#'),
+  A('s15_5', 'AI for Oceans', 'AI for Oceans', 'AI for Oceans', '9+', ['4-6'], 'codeorgai', 'https://studio.code.org/courses/oceans/units/1/lessons/1/levels/2'),
+  A('s15_6', 'צרו אנימציות מדברות', 'اصنعوا رسومًا متحرّكة ناطقة', 'Animations That Talk', '9+', ['4-6', 'scratch'], 'scratch', 'https://scratch.mit.edu/projects/editor/?tutorial=animations-that-talk'),
+  A('s16_1', 'עולם הפלאים', 'عالم العجائب', 'Wonder World', '11+', ['7+'], 'ai', 'https://wonderworld.base44.app/'),
+  A('s16_3', 'נחיתה על הירח', 'الهبوط على القمر', 'Moon Lander', '12+', ['7+'], 'codemonkey', 'https://app.codemonkey.com/hour-of-code/moon-lander/course#1'),
+  A('s17_1', 'למידת מכונה AI', 'تعلّم الآلة AI', 'Machine Learning AI', '9–12', ['skillz', '4-6'], 'skillz', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+  A('s17_2', 'רובוטיקה ולמידת מכונה (מתקדמים)', 'الروبوتات وتعلّم الآلة (متقدّم)', 'Robotics & Machine Learning (advanced)', '9–12', ['skillz', '4-6'], 'skillz', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+  A('s17_3', 'אנימציה בקלות (מתחילים)', 'رسوم متحرّكة بسهولة (مبتدئون)', 'Easy Animation (beginners)', '9–12', ['skillz', '4-6'], 'skillz', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+  A('s17_4', 'פרצופים', 'وجوه', 'Faces', '10+', ['skillz', '4-6', '7+'], 'skillz', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+  A('s17_5', 'קוביית משחק (מיקרוביט)', 'مكعّب نرد (مايكروبت)', 'Game Dice (micro:bit)', '10–13', ['skillz', 'scratch', '4-6', '7+'], 'skillzmb', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+  A('s17_6', 'כדורים ואצבעות', 'كرات وأصابع', 'Balls and Fingers', '10+', ['skillz', '4-6', '7+'], 'skillz', 'https://skillz.edu.gov.il/student/crb/bbaf01c5-184e-45e3-98c4-7db2ad6e'),
+]
+
+const PLATFORMS = {
+  ai: { icon: '🤖', he: 'בינה מלאכותית', ar: 'الذكاء الاصطناعي', en: 'AI' },
+  ailab: { icon: '🧪', he: 'מעבדת AI', ar: 'مختبر AI', en: 'AI lab' },
+  vibe: { icon: '🎧', he: 'Vibe Coding', ar: 'Vibe Coding', en: 'Vibe Coding' },
+  critical: { icon: '🔎', he: 'חשיבה ביקורתית ו-AI', ar: 'التفكير النقدي و-AI', en: 'Critical thinking & AI' },
+  interactive: { icon: '✨', he: 'פעילות אינטראקטיבית', ar: 'فعالية تفاعلية', en: 'Interactive activity' },
+  codemonkey: { icon: '🐵', he: 'CodeMonkey', ar: 'CodeMonkey', en: 'CodeMonkey' },
+  codemonkeyjr: { icon: '🍌', he: 'CodeMonkey Jr', ar: 'CodeMonkey Jr', en: 'CodeMonkey Jr' },
+  codemonkeyai: { icon: '🦉', he: 'CodeMonkey AI', ar: 'CodeMonkey AI', en: 'CodeMonkey AI' },
+  scratch: { icon: '🐱', he: 'Scratch', ar: 'Scratch', en: 'Scratch' },
+  codeorg: { icon: '💃', he: 'Code.org', ar: 'Code.org', en: 'Code.org' },
+  codeorgai: { icon: '🐠', he: 'Code.org AI', ar: 'Code.org AI', en: 'Code.org AI' },
+  minecraft: { icon: '⛏️', he: 'Code.org · Minecraft', ar: 'Code.org · Minecraft', en: 'Code.org · Minecraft' },
+  plethora: { icon: '🧩', he: 'Plethora', ar: 'Plethora', en: 'Plethora' },
+  commonsense: { icon: '🕵️', he: 'Common Sense · באנגלית', ar: 'Common Sense · بالإنجليزية', en: 'Common Sense' },
+  skillz: { icon: '🎓', he: 'Skillz משרד החינוך', ar: 'Skillz وزارة التربية والتعليم', en: 'Skillz (Ministry of Education)' },
+  skillzmb: { icon: '🎲', he: 'Skillz · micro:bit', ar: 'Skillz · micro:bit', en: 'Skillz · micro:bit' },
+}
+const AGES = { he: 'גילאי {a}', ar: 'أعمار {a}', en: 'Ages {a}' }
+
+// ---------- state (language is shared with Codarom through the same localStorage key) ----------
+const LANG_KEY = 'coderoom.language'
+const DONE_KEY = 'codarom.hoc.done'
+const store = {
+  get(k) { try { return localStorage.getItem(k) } catch { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch {} },
+}
+let lang = new URLSearchParams(location.search).get('lang') || store.get(LANG_KEY) || 'he'
+if (!['he', 'ar', 'en'].includes(lang)) lang = 'he'
+let filter = 'all'
+let done = new Set()
+try { done = new Set(JSON.parse(store.get(DONE_KEY) || '[]')) } catch {}
+const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k])
+const $ = (id) => document.getElementById(id)
+
+function renderStatic() {
+  document.documentElement.lang = lang
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'
+  document.title = UI.title[lang] + ' · Codarom'
+  $('title').textContent = '🗺️ ' + UI.title[lang]
+  $('subtitle').textContent = UI.subtitle[lang]
+  $('start').textContent = UI.start[lang]
+  $('finish').textContent = UI.finish[lang]
+  $('credit').innerHTML = fmt(UI.credit[lang], { src: SOURCE })
+  $('cardClose').textContent = UI.close[lang]
+  $('cardGo').textContent = UI.go[lang]
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+  $('filters').innerHTML = ''
+  for (const f of FILTERS) {
+    const b = document.createElement('button')
+    b.textContent = f[lang]
+    b.setAttribute('aria-pressed', String(f.id === filter))
+    b.onclick = () => { filter = f.id; renderStatic(); renderMap() }
+    $('filters').appendChild(b)
+  }
+  renderProgress()
+}
+
+function renderProgress() {
+  $('progress').textContent = fmt(UI.progress[lang], { n: done.size, total: ACTIVITIES.length })
+}
+
+/** Positions for n pins in a box: a zig-zag trail, horizontal on wide screens, vertical on phones. */
+function layout(n, width) {
+  const maxPerRow = Math.max(2, Math.min(n, Math.floor((width - 20) / 120)))
+  const rows = Math.ceil(n / maxPerRow)
+  const perRow = Math.ceil(n / rows) // balance the rows (8 pins → 4 + 4, not 7 + 1)
+  const rowH = 128
+  const pts = []
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / perRow)
+    let col = i % perRow
+    const inRow = Math.min(perRow, n - row * perRow)
+    if (row % 2 === 1) col = inRow - 1 - col // snake back on odd rows
+    const step = (width - 130) / Math.max(1, perRow - 1)
+    const offset = inRow < perRow && row % 2 === 1 ? (perRow - inRow) * step : 0
+    const x = 65 + col * step + offset
+    const y = 58 + row * rowH + (col % 2 ? 22 : -8)
+    pts.push([x, y])
+  }
+  return { pts, height: rows * rowH + 10 }
+}
+
+function renderMap() {
+  const map = $('map')
+  map.innerHTML = ''
+  const rtl = lang !== 'en'
+  let number = 0
+  ISLANDS.forEach((isl) => {
+    const acts = ACTIVITIES.filter((a) => a.id.startsWith(isl.prefix + '_'))
+    const road = document.createElement('div'); road.className = 'road'; map.appendChild(road)
+    const box = document.createElement('section')
+    box.className = 'island'
+    box.style.background = isl.bg
+    box.innerHTML = `<h2><span aria-hidden="true">${isl.icon}</span>${isl[lang]} <small>· ${acts.length} ${UI.activities[lang]}</small></h2>`
+    const field = document.createElement('div'); field.className = 'field'
+    box.appendChild(field); map.appendChild(box)
+
+    const width = field.clientWidth
+    const { pts, height } = layout(acts.length, width)
+    field.style.height = height + 'px'
+    const xs = pts.map(([x, y]) => [rtl ? width - x : x, y])
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
+    path.setAttribute('points', xs.map((p) => p.join(',')).join(' '))
+    path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#f3c89b')
+    path.setAttribute('stroke-width', '12'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round')
+    path.setAttribute('stroke-dasharray', '2 18')
+    svg.appendChild(path); field.appendChild(svg)
+
+    acts.forEach((a, i) => {
+      number++
+      const p = PLATFORMS[a.platform]
+      const pin = document.createElement('button')
+      const match = filter === 'all' || a.grades.includes(filter)
+      pin.className = 'pin' + (done.has(a.id) ? ' done' : '') + (match ? '' : ' dim')
+      pin.style.left = xs[i][0] + 'px'
+      pin.style.top = xs[i][1] + 'px'
+      pin.innerHTML = `<span class="dot" aria-hidden="true">${p.icon}<span class="num">${number}</span></span><span class="name"></span>`
+      pin.querySelector('.name').textContent = a[lang]
+      pin.onclick = () => openCard(a)
+      field.appendChild(pin)
+    })
+  })
+}
+
+let current = null
+function openCard(a) {
+  current = a
+  const p = PLATFORMS[a.platform]
+  $('cardIcon').textContent = p.icon
+  $('cardTitle').textContent = a[lang]
+  const chips = [fmt(AGES[lang], { a: a.ages }), p[lang]]
+  $('cardChips').innerHTML = ''
+  if (a.isNew) { const s = document.createElement('span'); s.className = 'new'; s.textContent = UI.newTag[lang]; $('cardChips').appendChild(s) }
+  for (const c of chips) { const s = document.createElement('span'); s.textContent = c; $('cardChips').appendChild(s) }
+  $('cardGo').href = a.url
+  updateMark()
+  $('cardBack').classList.add('open')
+  $('cardGo').focus()
+}
+function updateMark() {
+  const on = current && done.has(current.id)
+  $('cardMark').textContent = on ? UI.marked[lang] : UI.mark[lang]
+  $('cardMark').setAttribute('aria-pressed', String(!!on))
+}
+function closeCard() { $('cardBack').classList.remove('open'); current = null }
+$('cardMark').onclick = () => {
+  if (!current) return
+  done.has(current.id) ? done.delete(current.id) : done.add(current.id)
+  store.set(DONE_KEY, JSON.stringify([...done]))
+  updateMark(); renderProgress(); renderMap()
+}
+$('cardClose').onclick = closeCard
+$('cardBack').onclick = (e) => { if (e.target === e.currentTarget) closeCard() }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard() })
+document.querySelectorAll('.lang button').forEach((b) => (b.onclick = () => {
+  lang = b.dataset.lang; store.set(LANG_KEY, lang); renderStatic(); renderMap()
+}))
+let resizeTimer
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderMap, 120) })
+
+renderStatic()
+renderMap()
+</script>
+</body>
+</html>

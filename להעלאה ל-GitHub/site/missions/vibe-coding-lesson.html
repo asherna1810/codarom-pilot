@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>מערך שיעור: איך בונים משחק במשפט אחד? · תקשוב מחוז דרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #3d3478;
+    --ink-soft: #6a5fa6;
+    --panel: #fffaff;
+    --font: 'Rubik', 'Noto Sans Arabic', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 6%, #c9f3ff 0, transparent 38%),
+      radial-gradient(circle at 90% 18%, #e2d4ff 0, transparent 42%),
+      radial-gradient(circle at 30% 96%, #ffe0ef 0, transparent 45%),
+      #f3f0ff;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 40px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .lang { display: flex; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--panel); }
+  .lang button { border: 0; padding: 6px 12px; background: transparent; color: var(--ink); font: 700 14px var(--font); cursor: pointer; }
+  .lang button[aria-pressed='true'] { background: #8ef0ff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    padding: 7px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffe08a; color: var(--ink);
+    font: 800 14px var(--font); cursor: pointer; text-decoration: none; box-shadow: 3px 3px 0 rgba(61,52,120,.3);
+  }
+  .btn.alt { background: #d8ccff; }
+
+  .hero {
+    position: relative; margin-top: 14px; padding: 22px 22px 18px; border: 3px solid var(--ink); border-radius: 12px;
+    color: #fff; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 110%, rgba(142,240,255,.55) 0, transparent 40%),
+      radial-gradient(circle at 8% -10%, rgba(255,160,220,.5) 0, transparent 40%),
+      linear-gradient(150deg, #2b2266, #4a3a99 55%, #2f7fb8);
+    box-shadow: 5px 5px 0 rgba(61,52,120,.3);
+  }
+  .kicker { margin: 0; font-weight: 700; opacity: .92; font-size: 14px; }
+  h1 { margin: 6px 0 4px; font-size: clamp(28px, 5.5vw, 44px); line-height: 1.1; }
+  .hero .sub { margin: 0; font-weight: 600; max-width: 600px; line-height: 1.5; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+  .bot { position: absolute; inset-inline-end: 18px; bottom: 10px; font-size: 60px; }
+
+  section {
+    margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+    box-shadow: 4px 4px 0 rgba(61,52,120,.22);
+  }
+  h2 { margin: 0 0 10px; font-size: 21px; }
+  h3 { margin: 0 0 6px; font-size: 17px; }
+  p { line-height: 1.6; margin: 0 0 8px; }
+  ul, ol { line-height: 1.65; margin: 0; padding-inline-start: 22px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .grid li { padding: 8px 10px; border-radius: 8px; background: #ece6ff; font-weight: 600; line-height: 1.5; }
+
+  /* Lesson timeline */
+  .stage { margin-top: 12px; padding: 12px 14px; border: 2px solid rgba(61,52,120,.25); border-radius: 10px; background: #fff; break-inside: avoid; }
+  .stage__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .stage__num { width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; background: #8ef0ff; font-weight: 800; }
+  .stage__head h3 { margin: 0; flex: 1 1 200px; }
+  .tag { padding: 2px 10px; border-radius: 999px; background: #fff1b8; border: 2px solid #e9c64a; font-weight: 700; font-size: 13px; }
+  .tag.slide { background: #e6dcff; border-color: #b79cff; }
+  .say { margin: 8px 0; padding: 8px 12px; border-inline-start: 5px solid #8ef0ff; background: #effcff; border-radius: 6px; font-weight: 600; }
+  .say::before { content: '🗣️ '; }
+
+  /* Golden rules */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
+  .rule { padding: 10px; border-radius: 10px; border: 2px solid rgba(61,52,120,.2); text-align: center; }
+  .rule b { display: block; font-size: 18px; }
+  .rule .ic { font-size: 26px; display: block; }
+  .rule small { display: block; margin-top: 4px; font-weight: 600; color: var(--ink-soft); line-height: 1.4; }
+  .r1 { background: #e8f4ff; } .r2 { background: #fff1d6; } .r3 { background: #e9fbef; } .r4 { background: #ffe6f2; }
+
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 8px 0; }
+  .compare div { padding: 10px 12px; border-radius: 8px; font-weight: 600; line-height: 1.5; }
+  .bad { background: #ffe3e3; }
+  .good { background: #defbe6; }
+
+  /* The three practice options */
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 8px; }
+  .option { padding: 10px 12px; border-radius: 10px; border: 2px dashed rgba(61,52,120,.35); background: #faf8ff; break-inside: avoid; }
+  .option .fit { display: inline-block; margin-bottom: 6px; padding: 1px 10px; border-radius: 999px; background: #d8ccff; font-weight: 700; font-size: 13px; }
+  .option ol { padding-inline-start: 20px; }
+
+  .template { position: relative; padding: 12px 14px; border-radius: 10px; background: #1f1a45; color: #e9f7ff; font-weight: 600; line-height: 1.8; }
+  .template .lbl { color: #8ef0ff; font-weight: 800; }
+  .template .copy { position: absolute; top: 8px; inset-inline-end: 8px; padding: 3px 10px; border: 2px solid #8ef0ff; border-radius: 6px; background: transparent; color: #8ef0ff; font: 700 13px var(--font); cursor: pointer; }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; justify-content: center; }
+  .summary div { flex: 1 1 140px; padding: 10px; border-radius: 10px; background: #fff; border: 2px solid rgba(61,52,120,.2); text-align: center; }
+  .summary b { display: block; font-size: 17px; }
+  .summary .ic { font-size: 24px; display: block; }
+
+  .policy { display: flex; gap: 14px; align-items: flex-start; background: #fff1b8; border-color: #b8860b; border-width: 4px; }
+  .policy__ic { font-size: 40px; line-height: 1; }
+  .policy h2 { color: #7a4a00; }
+  .policy p { margin: 0; font-weight: 700; font-size: 17px; }
+  .policy ul { margin-top: 6px; font-weight: 600; }
+  .tips { background: #e9fbef; }
+  .ask { background: #fff7d6; }
+  footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; }
+
+  @media print {
+    body { background: #fff; }
+    .bar, .template .copy { display: none; }
+    .wrap { padding: 0; max-width: none; }
+    section, .hero { box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="lang" role="group" aria-label="Language / שפה / اللغة">
+      <button data-lang="he">עברית</button>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="en">English</button>
+    </div>
+    <div class="actions">
+      <a class="btn alt" id="slides" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/file/d/1lWrhmkO1ltGxB1ZvZG9e9t4NcTKPBFLt/view"></a>
+      <button class="btn" id="print"></button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <p class="kicker" data-t="kicker"></p>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="pills"><span data-t="grades"></span><span data-t="time"></span><span data-t="tool"></span></div>
+    <span class="bot" aria-hidden="true">🤖✨</span>
+  </header>
+
+  <section class="policy" role="note">
+    <span class="policy__ic" aria-hidden="true">⚠️</span>
+    <div>
+      <h2 data-t="policyTitle"></h2>
+      <p data-t="policy"></p>
+      <ul id="policyList"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="goalsTitle"></h2>
+    <ul id="goals"></ul>
+  </section>
+
+  <section>
+    <h2 data-t="needTitle"></h2>
+    <ul class="grid" id="need"></ul>
+  </section>
+
+  <section>
+    <h2 data-t="flowTitle"></h2>
+    <div id="flow"></div>
+  </section>
+
+  <section>
+    <h2 data-t="templateTitle"></h2>
+    <p data-t="templateIntro"></p>
+    <div class="template" id="template"></div>
+  </section>
+
+  <section class="ask">
+    <h2 data-t="questionsTitle"></h2>
+    <ul id="questions"></ul>
+  </section>
+
+  <section class="tips">
+    <h2 data-t="tipsTitle"></h2>
+    <ul id="tips"></ul>
+  </section>
+
+  <footer data-t="footer"></footer>
+</div>
+
+<script>
+const T = {
+  he: {
+    pageTitle: 'מערך שיעור: איך בונים משחק במשפט אחד? · תקשוב מחוז דרום',
+    print: '🖨️ הדפסה',
+    slides: '📽️ המצגת המלווה',
+    copy: '📋 העתקה',
+    copied: '✓ הועתק',
+    kicker: 'תקשוב מחוז דרום · מערך שיעור למורה',
+    title: 'איך בונים משחק במשפט אחד?',
+    sub: 'Vibe Coding בכיתה: מתארים לבינה המלאכותית במילים שלנו מה אנחנו רוצים לבנות, בודקים את התוצאה ומשפרים את הניסוח עד שהמשחק מושלם.',
+    grades: '👧 כיתות ג׳–ז׳',
+    time: '⏱️ 45 דקות (או 90 בהרחבה)',
+    tool: '✨ Gemini Canvas',
+    policyTitle: 'חשוב: בבית הספר היסודי רק המורה יוצר',
+    policy: 'בבתי הספר היסודיים רק המורה נכנס ל-Gemini ויוצר את המשחק, דרך החשבון שלו. התלמידים לא נכנסים ל-Gemini ולא משתמשים בחשבון משלהם.',
+    policyList: [
+      'התלמידים חושבים, מציעים רעיונות וכותבים את הפרומפט על הלוח או במחברת.',
+      'המורה מקליד את הפרומפט ב-Gemini מהחשבון שלו, והמסך שלו מוקרן לכל הכיתה.',
+      'את המשחק שנוצר בודקים ומשפרים יחד, מול המסך המוקרן.',
+    ],
+    goalsTitle: '🎯 מטרות השיעור',
+    goals: [
+      'התלמידים יבינו מה זה Vibe Coding: יצירת משחקים ותוכנות בשפה טבעית, בעזרת בינה מלאכותית.',
+      'התלמידים יתרגלו ניסוח הוראה מדויקת (פרומפט) לפי ארבעה כללים: תפקיד, משימה, פרטים וסגנון.',
+      'התלמידים יפתחו חשיבה ביקורתית: יבדקו את התוצר, יזהו מה היה חסר בהוראות וישפרו אותן.',
+    ],
+    needTitle: '🎒 ציוד והכנה',
+    need: [
+      '💻 מחשב מורה מחובר למקרן',
+      '🔐 חשבון Gemini ארגוני של המורה (רק המורה מתחבר)',
+      '📽️ המצגת המלווה (10 שקופיות)',
+      '📝 לוח ומחברות לתלמידים',
+    ],
+    flowTitle: '🗺️ מהלך השיעור',
+    stages: [
+      {
+        h: 'פתיחה: הקסם שבמילים', min: '5 דק׳', slides: 'שקופיות 1–3',
+        p: 'פעם, כדי לבנות משחק היינו צריכים ללמוד שפת מחשב מסובכת, עם סוגריים ופסיקים. היום אפשר פשוט לתאר למחשב במילים שלנו מה אנחנו רוצים, והבינה המלאכותית כותבת את הקוד. אנחנו מתרכזים ברעיון, בעיצוב ובכיף (ה"וייב").',
+        say: 'אם הייתם יכולים לבקש מהמחשב ליצור לכם משחק בשניות, איזה משחק זה היה?',
+        after: 'שומעים 2–3 תשובות מהירות. הן יכולות לשמש בהמשך כנושא למשחק הכיתתי.',
+      },
+      {
+        h: 'המתכון הסודי: איך כותבים פרומפט', min: '10 דק׳', slides: 'שקופית 4',
+        p: 'פרומפט הוא ההוראה שאנחנו כותבים לבינה המלאכותית, כמו "מילות קסם". ככל שהוא ברור ומפורט יותר, כך נקבל תוצאה קרובה יותר למה שדמיינו. מדמיינים רובוט סופר-חכם שלא יודע לנחש: "תכתוב סיפור" לא מספיק, אבל "תכתוב סיפור קצר ומצחיק על רובוט שמאחר לבית הספר" כבר ברור.',
+        rules: true,
+        compare: true,
+        after: 'שואלים את הכיתה: למה הדוגמה הראשונה לא טובה? מה חסר בה? מסמנים יחד איפה בדוגמה הטובה מופיעים המשימה, הפרטים והסגנון.',
+      },
+      {
+        h: 'התנסות: כותבים פרומפט', min: '10–15 דק׳', slides: 'שקופיות 5–7',
+        p: 'המורה בוחר אחת משלוש הדרכים, לפי הגיל ורמת הכיתה:',
+        options: true,
+      },
+      {
+        h: 'רגע האמת: בודקים ב-Gemini', min: '10–15 דק׳', slides: 'שקופית 8',
+        p: 'זה שיא השיעור. המסך של המורה מוקרן על הלוח.',
+        list: [
+          'המורה נכנס ל-Gemini מהחשבון שלו, בוחר באפשרות Canvas ומקליד את הפרומפט שנבחר.',
+          'בדרך ג׳ מקלידים בדיוק את מה שהתלמיד מקריא, מילה במילה, בלי לתקן את הניסוח.',
+          'שולחים ומחכים לתוצאה. זה רגע של מתח טוב בכיתה!',
+          'משחקים במשחק שנוצר ובודקים: קיבלנו את מה שביקשנו?',
+          'אם זה עבד: מנתחים למה (הוראות ברורות, מילים מדויקות). אם לא: מבררים יחד מה היה חסר.',
+          'מקצה שיפורים: מתקנים את הפרומפט ומריצים שוב, עד שהמשחק מושלם. זה ה-Vibe Coding!',
+        ],
+      },
+      {
+        h: 'סיכום: הכוח בידיים שלכם', min: '5 דק׳', slides: 'שקופיות 9–10',
+        p: 'עוברים יחד על ארבעת השלבים שעשינו היום:',
+        summary: true,
+        say: 'כתיבת קוד היא יצירה. כדי ליצור דברים מדהימים, צריך לדעת להסביר אותם בצורה מדהימה.',
+      },
+    ],
+    rules: [
+      { ic: '🎭', b: 'תפקיד', s: 'מי המחשב? למשל: מתכנת משחקים מומחה' },
+      { ic: '🎯', b: 'משימה', s: 'מה בונים? משחק זיכרון, חידון, אפליקציה' },
+      { ic: '🔍', b: 'פרטים', s: 'איך זה נראה? מה קורה כשלוחצים? צבעים, ניקוד, חוקים' },
+      { ic: '🎨', b: 'סגנון', s: 'שמח, רציני, מצחיק?' },
+    ],
+    bad: '❌ לא מספיק: "תכין משחק כדור."',
+    good: '✅ מעולה: "צור משחק פינג-פונג לשני שחקנים. הרקע ירוק והכדור אדום, ובכל פעם שמישהו מפספס נשמע צליל מצחיק."',
+    options: [
+      {
+        name: 'דרך א׳: סיעור מוחות על הלוח', fit: 'ג׳–ד׳ או כיתה שזקוקה לליווי',
+        p: 'המורה מחזיק את העט, והתלמידים זורקים רעיונות לפרומפט משותף אחד.',
+        list: [
+          'בוחרים נושא אחד, כדי לא להתפזר (למשל משחק חלל או משחק ללימוד אנגלית).',
+          'כותבים על הלוח את השלד: נושא, איך זה נראה, מה קורה במשחק, איך מנצחים.',
+          'התלמידים משלימים: "רקע של חלל עם כוכבים זזים", "חללית שיורה לייזר סגול", "פגיעה באסטרואיד פותחת תרגיל בחשבון".',
+          'מדייקים (שלב חשוב!): "המחשב צריך לדעת הכול. מה קורה כשעונים נכון? ומה כשטועים? יש נקודות?"',
+          'הפרומפט המלא כתוב על הלוח ומוכן להקלדה.',
+        ],
+      },
+      {
+        name: 'דרך ב׳: הסופר-פרומפט הכיתתי', fit: 'ה׳–ו׳',
+        p: 'כל תלמיד כותב, והמורה מחבר את הרעיונות לפרומפט אחד גדול.',
+        list: [
+          'מגדירים נושא אחד לכולם (למשל משחק הישרדות בג׳ונגל).',
+          'כל תלמיד כותב במחברת רעיון אחד או שניים לפי כללי הזהב (3 דקות): דמות מיוחדת, מכשול מפתיע, בונוס סודי.',
+          'תלמיד אחד מקריא את הרעיון שלו, והוא הבסיס לפרומפט.',
+          'מעשירים: "מי כתב תוספת מקורית?" ("נמר שרודף אחריך", "אוספים בננות לניקוד", "הג׳ונגל בלילה").',
+          'מסכמים על הלוח את הפרומפט המשולב.',
+        ],
+      },
+      {
+        name: 'דרך ג׳: אתגר הכותב העצמאי', fit: 'ו׳–ז׳ או כיתה חזקה',
+        p: 'כל תלמיד כותב פרומפט מלא למשחק או לאפליקציה שהוא חולם עליה.',
+        list: [
+          'כותבים לפי הצ׳ק-ליסט: הגדרתי תפקיד? המשימה ברורה? נתתי מספיק פרטים (סגנון, חוקים)?',
+          'בסוף הזמן בוחרים תלמיד אחד (מתנדב או בהגרלה) שמקריא את הפרומפט.',
+          'אפשר לבחור עוד פרומפט אחד או שניים לסבב שני, אם יש זמן.',
+        ],
+      },
+    ],
+    summary: [
+      { ic: '💡', b: 'רעיון', s: 'חושבים על רעיון מעולה' },
+      { ic: '⌨️', b: 'הוראות', s: 'כותבים פרומפט ברור ומפורט' },
+      { ic: '🔍', b: 'בדיקה', s: 'בודקים את התוצאה ומתקנים' },
+      { ic: '✅', b: 'אישור', s: 'מאשרים את המשחק הסופי' },
+    ],
+    templateTitle: '📋 תבנית פרומפט ללוח',
+    templateIntro: 'אפשר להעתיק, להקרין או לכתוב על הלוח, ולמלא יחד עם הכיתה:',
+    template: [
+      ['תפקיד', 'אתה מתכנת משחקים מומחה שבונה משחקים לילדים.'],
+      ['משימה', 'צור משחק ______ (למשל משחק זיכרון ללימוד חיות באנגלית לכיתה ד׳).'],
+      ['פרטים', 'הרקע ______, הדמויות ______. כשלוחצים על ______ קורה ______. מקבלים נקודות כש______. מנצחים כש______.'],
+      ['סגנון', 'המשחק ______ (שמח / מצחיק / מותח), עם צבעים ______ וצלילים ______.'],
+    ],
+    questionsTitle: '💬 שאלות מנחות לדיון',
+    questions: [
+      'האם קיבלנו את מה שביקשנו? מה הפתיע אותנו?',
+      'איזו מילה או איזה פרט היו חסרים בהוראות?',
+      'האם היינו ברורים מספיק לגבי חוקי המשחק? ולגבי איך מנצחים?',
+      'איך ננסח את זה טוב יותר עכשיו?',
+      'מה למדנו על הדרך לדבר עם בינה מלאכותית?',
+    ],
+    tipsTitle: '💡 טיפים למורה',
+    tips: [
+      'בבית הספר היסודי רק המורה עובד ב-Gemini, מהחשבון שלו. התלמידים לא מתחברים ולא מקלידים ב-Gemini בעצמם.',
+      'לא כותבים בפרומפט פרטים אישיים: שמות מלאים, כתובות או תמונות של תלמידים.',
+      'אם התוצאה לא עובדת, זו לא תקלה אלא חלק מהשיעור: זה בדיוק הרגע ללמד שיפור ניסוח.',
+      'בשיעור כפול (90 דקות): עושים שני סבבים של דרך ב׳ או ג׳, ומשווים בין הגרסה הראשונה לגרסה המשופרת.',
+      'שומרים את הפרומפט המנצח ואת קישור המשחק, כדי לשתף עם הכיתה בסוף.',
+    ],
+    footer: 'תקשוב מחוז דרום · קודרום · חשיבה מחשובית ובינה מלאכותית · בהצלחה רבה!',
+  },
+
+  ar: {
+    pageTitle: 'خطة درس: كيف نبني لعبة بجملة واحدة؟ · تكنولوجيا التعليم، لواء الجنوب',
+    print: '🖨️ طباعة',
+    slides: '📽️ العرض المرافق',
+    copy: '📋 نسخ',
+    copied: '✓ تمّ النسخ',
+    kicker: 'تكنولوجيا التعليم، لواء الجنوب · خطة درس للمعلّم',
+    title: 'كيف نبني لعبة بجملة واحدة؟',
+    sub: 'Vibe Coding في الصف: نصف للذكاء الاصطناعي بكلماتنا ما نريد بناءه، نفحص النتيجة ونحسّن الصياغة حتى تصبح اللعبة ممتازة.',
+    grades: '👧 الصفوف الثالث–السابع',
+    time: '⏱️ 45 دقيقة (أو 90 للتوسّع)',
+    tool: '✨ Gemini Canvas',
+    policyTitle: 'مهم: في المدرسة الابتدائية المعلّم فقط هو من يصنع',
+    policy: 'في المدارس الابتدائية المعلّم فقط يدخل إلى Gemini ويصنع اللعبة، من خلال حسابه. الطلاب لا يدخلون إلى Gemini ولا يستعملون حسابًا خاصًا بهم.',
+    policyList: [
+      'الطلاب يفكّرون ويقترحون الأفكار ويكتبون البرومبت على اللوح أو في الدفتر.',
+      'المعلّم يكتب البرومبت في Gemini من حسابه، وشاشته معروضة أمام الصف كلّه.',
+      'نفحص اللعبة التي صُنعت ونحسّنها معًا، أمام الشاشة المعروضة.',
+    ],
+    goalsTitle: '🎯 أهداف الدرس',
+    goals: [
+      'يفهم الطلاب ما هو Vibe Coding: بناء ألعاب وبرامج باللغة الطبيعية، بمساعدة الذكاء الاصطناعي.',
+      'يتدرّب الطلاب على صياغة تعليمات دقيقة (برومبت) وفق أربع قواعد: الدور، المهمة، التفاصيل والأسلوب.',
+      'يطوّر الطلاب التفكير النقدي: يفحصون المنتَج، يكتشفون ما الذي نقص في التعليمات ويحسّنونها.',
+    ],
+    needTitle: '🎒 المعدّات والتحضير',
+    need: [
+      '💻 حاسوب المعلّم موصول بجهاز العرض',
+      '🔐 حساب Gemini مؤسّسي للمعلّم (المعلّم فقط يدخل)',
+      '📽️ العرض المرافق (10 شرائح)',
+      '📝 لوح ودفاتر للطلاب',
+    ],
+    flowTitle: '🗺️ سير الدرس',
+    stages: [
+      {
+        h: 'افتتاحية: سحر الكلمات', min: '5 دقائق', slides: 'الشرائح 1–3',
+        p: 'في الماضي، لكي نبني لعبة كان علينا أن نتعلّم لغة حاسوب معقّدة، مليئة بالأقواس والفواصل. اليوم يمكننا ببساطة أن نصف للحاسوب بكلماتنا ما نريد، والذكاء الاصطناعي يكتب الكود. نحن نركّز على الفكرة والتصميم والمتعة (الـ"فايب").',
+        say: 'لو استطعتم أن تطلبوا من الحاسوب أن يصنع لكم لعبة خلال ثوانٍ، ما هي اللعبة التي ستطلبونها؟',
+        after: 'نستمع إلى 2–3 إجابات سريعة. يمكن أن تكون لاحقًا موضوعًا للعبة الصفّية.',
+      },
+      {
+        h: 'الوصفة السرّية: كيف نكتب برومبت', min: '10 دقائق', slides: 'الشريحة 4',
+        p: 'البرومبت هو التعليمات التي نكتبها للذكاء الاصطناعي، مثل "كلمات سحرية". كلّما كان أوضح وأكثر تفصيلًا، حصلنا على نتيجة أقرب لما تخيّلناه. نتخيّل روبوتًا ذكيًا جدًا لا يعرف التخمين: "اكتب قصة" لا يكفي، أمّا "اكتب قصة قصيرة ومضحكة عن روبوت يتأخّر عن المدرسة" فهذا واضح.',
+        rules: true,
+        compare: true,
+        after: 'نسأل الصف: لماذا المثال الأول غير جيد؟ ماذا ينقصه؟ نحدّد معًا أين تظهر في المثال الجيد المهمة والتفاصيل والأسلوب.',
+      },
+      {
+        h: 'تجربة عملية: نكتب برومبت', min: '10–15 دقيقة', slides: 'الشرائح 5–7',
+        p: 'يختار المعلّم واحدة من الطرق الثلاث، حسب العمر ومستوى الصف:',
+        options: true,
+      },
+      {
+        h: 'لحظة الحقيقة: نجرّب في Gemini', min: '10–15 دقيقة', slides: 'الشريحة 8',
+        p: 'هذه ذروة الدرس. شاشة المعلّم معروضة على اللوح.',
+        list: [
+          'المعلّم يدخل إلى Gemini من حسابه، يختار Canvas ويكتب البرومبت الذي اخترناه.',
+          'في الطريقة ج نكتب بالضبط ما يقرؤه الطالب، كلمة بكلمة، من دون تصحيح الصياغة.',
+          'نرسل وننتظر النتيجة. إنها لحظة ترقّب جميلة في الصف!',
+          'نلعب اللعبة التي صُنعت ونفحص: هل حصلنا على ما طلبناه؟',
+          'إذا نجحت: نحلّل لماذا (تعليمات واضحة، كلمات دقيقة). وإذا لم تنجح: نكتشف معًا ماذا نقص.',
+          'جولة تحسينات: نصحّح البرومبت ونشغّله من جديد، حتى تصبح اللعبة ممتازة. هذا هو Vibe Coding!',
+        ],
+      },
+      {
+        h: 'تلخيص: القوة بين أيديكم', min: '5 دقائق', slides: 'الشرائح 9–10',
+        p: 'نمرّ معًا على المراحل الأربع التي قمنا بها اليوم:',
+        summary: true,
+        say: 'كتابة الكود إبداع. لكي نصنع أشياء مدهشة، علينا أن نعرف كيف نشرحها بطريقة مدهشة.',
+      },
+    ],
+    rules: [
+      { ic: '🎭', b: 'الدور', s: 'من هو الحاسوب؟ مثلًا: مبرمج ألعاب خبير' },
+      { ic: '🎯', b: 'المهمة', s: 'ماذا نبني؟ لعبة ذاكرة، مسابقة، تطبيق' },
+      { ic: '🔍', b: 'التفاصيل', s: 'كيف تبدو؟ ماذا يحدث عند الضغط؟ ألوان، نقاط، قوانين' },
+      { ic: '🎨', b: 'الأسلوب', s: 'مرح، جدّي، مضحك؟' },
+    ],
+    bad: '❌ غير كافٍ: "اعمل لعبة كرة."',
+    good: '✅ ممتاز: "اصنع لعبة بينغ بونغ للاعبَين. الخلفية خضراء والكرة حمراء، وفي كل مرة يُخطئ فيها أحد يُسمع صوت مضحك."',
+    options: [
+      {
+        name: 'الطريقة أ: عصف ذهني على اللوح', fit: 'الثالث–الرابع أو صف يحتاج إلى مرافقة',
+        p: 'المعلّم يمسك القلم، والطلاب يقترحون أفكارًا لبرومبت مشترك واحد.',
+        list: [
+          'نختار موضوعًا واحدًا حتى لا نتشتّت (مثلًا لعبة فضاء أو لعبة لتعلّم الإنجليزية).',
+          'نكتب على اللوح الهيكل: الموضوع، كيف تبدو، ماذا يحدث في اللعبة، كيف نفوز.',
+          'الطلاب يكمّلون: "خلفية فضاء فيها نجوم تتحرّك"، "مركبة تطلق ليزرًا بنفسجيًا"، "إصابة الكويكب تفتح تمرينًا في الحساب".',
+          'ندقّق (مرحلة مهمة!): "الحاسوب يجب أن يعرف كل شيء. ماذا يحدث عند الإجابة الصحيحة؟ وعند الخطأ؟ هل هناك نقاط؟"',
+          'البرومبت الكامل مكتوب على اللوح وجاهز للكتابة.',
+        ],
+      },
+      {
+        name: 'الطريقة ب: البرومبت الصفّي الكبير', fit: 'الخامس–السادس',
+        p: 'كل طالب يكتب، والمعلّم يجمع الأفكار في برومبت واحد كبير.',
+        list: [
+          'نحدّد موضوعًا واحدًا للجميع (مثلًا لعبة بقاء في الغابة).',
+          'كل طالب يكتب في دفتره فكرة أو فكرتين حسب القواعد الذهبية (3 دقائق): شخصية مميّزة، عائق مفاجئ، مكافأة سرّية.',
+          'طالب واحد يقرأ فكرته، وتكون أساس البرومبت.',
+          'نُثري: "من كتب إضافة أصلية؟" ("نمر يطاردك"، "نجمع الموز لنحصل على نقاط"، "الغابة في الليل").',
+          'نلخّص على اللوح البرومبت المدمج.',
+        ],
+      },
+      {
+        name: 'الطريقة ج: تحدّي الكاتب المستقل', fit: 'السادس–السابع أو صف قوي',
+        p: 'كل طالب يكتب برومبت كاملًا للعبة أو تطبيق يحلم به.',
+        list: [
+          'نكتب حسب قائمة الفحص: هل حدّدت دورًا؟ هل المهمة واضحة؟ هل أعطيت تفاصيل كافية (أسلوب، قوانين)؟',
+          'في نهاية الوقت نختار طالبًا واحدًا (متطوّعًا أو بالقرعة) يقرأ البرومبت.',
+          'يمكن اختيار برومبت أو اثنين لجولة ثانية، إذا سمح الوقت.',
+        ],
+      },
+    ],
+    summary: [
+      { ic: '💡', b: 'فكرة', s: 'نفكّر في فكرة رائعة' },
+      { ic: '⌨️', b: 'تعليمات', s: 'نكتب برومبت واضحًا ومفصّلًا' },
+      { ic: '🔍', b: 'فحص', s: 'نفحص النتيجة ونصحّح' },
+      { ic: '✅', b: 'موافقة', s: 'نوافق على اللعبة النهائية' },
+    ],
+    templateTitle: '📋 قالب برومبت للّوح',
+    templateIntro: 'يمكن نسخه أو عرضه أو كتابته على اللوح، وتعبئته مع الصف:',
+    template: [
+      ['الدور', 'أنت مبرمج ألعاب خبير يبني ألعابًا للأطفال.'],
+      ['المهمة', 'اصنع لعبة ______ (مثلًا لعبة ذاكرة لتعلّم أسماء الحيوانات بالإنجليزية للصف الرابع).'],
+      ['التفاصيل', 'الخلفية ______، والشخصيات ______. عند الضغط على ______ يحدث ______. نحصل على نقاط عندما ______. نفوز عندما ______.'],
+      ['الأسلوب', 'اللعبة ______ (مرحة / مضحكة / مشوّقة)، بألوان ______ وأصوات ______.'],
+    ],
+    questionsTitle: '💬 أسئلة موجّهة للنقاش',
+    questions: [
+      'هل حصلنا على ما طلبناه؟ ما الذي فاجأنا؟',
+      'أيّ كلمة أو تفصيل نقص في التعليمات؟',
+      'هل كنّا واضحين بما يكفي بشأن قوانين اللعبة؟ وبشأن طريقة الفوز؟',
+      'كيف نصوغ ذلك بشكل أفضل الآن؟',
+      'ماذا تعلّمنا عن طريقة التحدّث مع الذكاء الاصطناعي؟',
+    ],
+    tipsTitle: '💡 نصائح للمعلّم',
+    tips: [
+      'في المدرسة الابتدائية المعلّم فقط يعمل في Gemini، من حسابه. الطلاب لا يدخلون ولا يكتبون في Gemini بأنفسهم.',
+      'لا نكتب في البرومبت تفاصيل شخصية: أسماء كاملة أو عناوين أو صور للطلاب.',
+      'إذا لم تنجح النتيجة فهذا ليس عطلًا بل جزء من الدرس: هذه بالضبط اللحظة لتعليم تحسين الصياغة.',
+      'في درس مزدوج (90 دقيقة): ننفّذ جولتين من الطريقة ب أو ج، ونقارن بين النسخة الأولى والنسخة المحسّنة.',
+      'نحفظ البرومبت الفائز ورابط اللعبة، لمشاركتهما مع الصف في النهاية.',
+    ],
+    footer: 'تكنولوجيا التعليم، لواء الجنوب · كودروم · التفكير الحاسوبي والذكاء الاصطناعي · بالتوفيق!',
+  },
+
+  en: {
+    pageTitle: 'Lesson plan: build a game in one sentence · Southern District Ed-Tech',
+    print: '🖨️ Print',
+    slides: '📽️ Lesson slides',
+    copy: '📋 Copy',
+    copied: '✓ Copied',
+    kicker: 'Southern District Ed-Tech · Teacher lesson plan',
+    title: 'How do you build a game in one sentence?',
+    sub: 'Vibe Coding in class: describe to AI in your own words what you want to build, test the result and improve the wording until the game is just right.',
+    grades: '👧 Grades 3–7',
+    time: '⏱️ 45 minutes (or 90 extended)',
+    tool: '✨ Gemini Canvas',
+    policyTitle: 'Important: in primary school only the teacher creates',
+    policy: 'In primary schools only the teacher logs in to Gemini and creates the game, using their own account. Students do not log in to Gemini and do not use an account of their own.',
+    policyList: [
+      'Students think, suggest ideas and write the prompt on the board or in their notebooks.',
+      'The teacher types the prompt into Gemini from their own account, with their screen projected for the whole class.',
+      'The class tests and improves the game together, in front of the projected screen.',
+    ],
+    goalsTitle: '🎯 Lesson goals',
+    goals: [
+      'Students understand what Vibe Coding is: building games and software in natural language, with AI.',
+      'Students practise writing a precise instruction (a prompt) using four rules: role, task, details and style.',
+      'Students build critical thinking: they test the result, find what was missing from the instructions and improve them.',
+    ],
+    needTitle: '🎒 Equipment and preparation',
+    need: [
+      '💻 Teacher computer connected to a projector',
+      '🔐 The teacher\'s organisational Gemini account (only the teacher logs in)',
+      '📽️ The lesson slides (10 slides)',
+      '📝 Board and student notebooks',
+    ],
+    flowTitle: '🗺️ Lesson flow',
+    stages: [
+      {
+        h: 'Opening: the magic of words', min: '5 min', slides: 'Slides 1–3',
+        p: 'Once, to build a game we had to learn a complicated computer language full of brackets and commas. Today we can simply describe what we want in our own words, and AI writes the code. We focus on the idea, the design and the fun (the "vibe").',
+        say: 'If you could ask the computer to make you any game in seconds, which game would it be?',
+        after: 'Take 2–3 quick answers. They can become the topic of the class game later.',
+      },
+      {
+        h: 'The secret recipe: writing a prompt', min: '10 min', slides: 'Slide 4',
+        p: 'A prompt is the instruction we write to the AI, like "magic words". The clearer and more detailed it is, the closer the result is to what we imagined. Picture a super-smart robot that cannot guess: "write a story" is not enough, but "write a short, funny story about a robot who is late for school" is clear.',
+        rules: true,
+        compare: true,
+        after: 'Ask the class: why is the first example weak? What is missing? Mark together where the good example has the task, the details and the style.',
+      },
+      {
+        h: 'Practice: writing a prompt', min: '10–15 min', slides: 'Slides 5–7',
+        p: 'The teacher picks one of three ways, depending on age and class level:',
+        options: true,
+      },
+      {
+        h: 'Moment of truth: testing in Gemini', min: '10–15 min', slides: 'Slide 8',
+        p: 'This is the peak of the lesson. The teacher\'s screen is projected on the board.',
+        list: [
+          'The teacher opens Gemini from their own account, chooses Canvas and types the chosen prompt.',
+          'In way C, type exactly what the student reads, word for word, without fixing the wording.',
+          'Send it and wait for the result. A moment of good suspense in class!',
+          'Play the game that was made and check: did we get what we asked for?',
+          'If it worked: analyse why (clear instructions, precise words). If not: find together what was missing.',
+          'Improvement round: fix the prompt and run it again until the game is just right. That is Vibe Coding!',
+        ],
+      },
+      {
+        h: 'Wrap-up: the power is in your hands', min: '5 min', slides: 'Slides 9–10',
+        p: 'Go over the four stages we did today:',
+        summary: true,
+        say: 'Writing code is creating. To create amazing things, you need to know how to explain them in an amazing way.',
+      },
+    ],
+    rules: [
+      { ic: '🎭', b: 'Role', s: 'Who is the computer? e.g. an expert game developer' },
+      { ic: '🎯', b: 'Task', s: 'What are we building? A memory game, a quiz, an app' },
+      { ic: '🔍', b: 'Details', s: 'What does it look like? What happens on click? Colours, points, rules' },
+      { ic: '🎨', b: 'Style', s: 'Happy, serious, funny?' },
+    ],
+    bad: '❌ Not enough: "Make a ball game."',
+    good: '✅ Great: "Create a two-player ping-pong game. The background is green, the ball is red, and every time someone misses a funny sound plays."',
+    options: [
+      {
+        name: 'Way A: brainstorm on the board', fit: 'Grades 3–4 or a class that needs support',
+        p: 'The teacher holds the pen and students call out ideas for one shared prompt.',
+        list: [
+          'Choose one topic so the class stays focused (e.g. a space game or an English-learning game).',
+          'Write the skeleton on the board: topic, look, what happens in the game, how to win.',
+          'Students fill it in: "a space background with moving stars", "a spaceship that fires purple lasers", "hitting an asteroid opens a maths question".',
+          'Sharpen it (a key stage!): "The computer has to know everything. What happens on a right answer? On a wrong one? Are there points?"',
+          'The full prompt is on the board, ready to type.',
+        ],
+      },
+      {
+        name: 'Way B: the class super-prompt', fit: 'Grades 5–6',
+        p: 'Every student writes, and the teacher combines the ideas into one big prompt.',
+        list: [
+          'Set one topic for everyone (e.g. a jungle survival game).',
+          'Each student writes one or two ideas following the golden rules (3 minutes): a special character, a surprise obstacle, a secret bonus.',
+          'One student reads their idea aloud; it becomes the base of the prompt.',
+          'Enrich it: "Who wrote an original addition?" ("a tiger chasing you", "collect bananas for points", "the jungle at night").',
+          'Sum up the combined prompt on the board.',
+        ],
+      },
+      {
+        name: 'Way C: the independent writer challenge', fit: 'Grades 6–7 or a strong class',
+        p: 'Each student writes a full prompt for a game or app they dream of.',
+        list: [
+          'Write using the checklist: did I set a role? Is the task clear? Did I give enough details (style, rules)?',
+          'At the end, pick one student (a volunteer or by lot) to read their prompt.',
+          'If time allows, pick one or two more prompts for a second round.',
+        ],
+      },
+    ],
+    summary: [
+      { ic: '💡', b: 'Idea', s: 'Think of a great idea' },
+      { ic: '⌨️', b: 'Instructions', s: 'Write a clear, detailed prompt' },
+      { ic: '🔍', b: 'Test', s: 'Check the result and fix it' },
+      { ic: '✅', b: 'Approve', s: 'Approve the final game' },
+    ],
+    templateTitle: '📋 Prompt template for the board',
+    templateIntro: 'Copy it, project it or write it on the board, and fill it in with the class:',
+    template: [
+      ['Role', 'You are an expert game developer who builds games for children.'],
+      ['Task', 'Create a ______ game (e.g. a memory game for learning animal names in English for grade 4).'],
+      ['Details', 'The background is ______ and the characters are ______. Clicking ______ makes ______ happen. You score points when ______. You win when ______.'],
+      ['Style', 'The game is ______ (happy / funny / exciting), with ______ colours and ______ sounds.'],
+    ],
+    questionsTitle: '💬 Guiding questions for discussion',
+    questions: [
+      'Did we get what we asked for? What surprised us?',
+      'Which word or detail was missing from the instructions?',
+      'Were we clear enough about the rules of the game? About how to win?',
+      'How would we word it better now?',
+      'What did we learn about how to talk to AI?',
+    ],
+    tipsTitle: '💡 Tips for the teacher',
+    tips: [
+      'In primary school only the teacher works in Gemini, from their own account. Students do not log in or type into Gemini themselves.',
+      'Never put personal details in a prompt: full names, addresses or photos of students.',
+      'If the result does not work, that is not a failure but part of the lesson: it is exactly the moment to teach better wording.',
+      'In a double lesson (90 minutes): run two rounds of way B or C and compare the first version with the improved one.',
+      'Save the winning prompt and the game link to share with the class at the end.',
+    ],
+    footer: 'Southern District Ed-Tech · Codarom · Computational thinking and AI · Good luck!',
+  },
+}
+
+// Same language key as Codarom (same site), so the plan opens in the language chosen there.
+const LANG_KEY = 'coderoom.language'
+const store = {
+  get(k) { try { return localStorage.getItem(k) } catch { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch {} },
+}
+let lang = new URLSearchParams(location.search).get('lang') || store.get(LANG_KEY) || 'he'
+if (!T[lang]) lang = 'he'
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+const list = (items, tag = 'ul', cls) => { const l = el(tag, cls); items.forEach((x) => l.append(el('li', null, x))); return l }
+function cards(items, cls) {
+  const box = el('div', cls)
+  items.forEach((r, i) => {
+    const c = el('div', cls === 'rules' ? 'rule r' + (i + 1) : null)
+    c.append(el('span', 'ic', r.ic), el('b', null, r.b), el('small', null, r.s))
+    box.append(c)
+  })
+  return box
+}
+
+function render() {
+  const t = T[lang]
+  document.documentElement.lang = lang
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'
+  document.title = t.pageTitle
+  document.getElementById('print').textContent = t.print
+  document.getElementById('slides').textContent = t.slides
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t[n.dataset.t] })
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+
+  document.getElementById('goals').replaceWith(Object.assign(list(t.goals), { id: 'goals' }))
+  document.getElementById('policyList').replaceChildren(...t.policyList.map((x) => el('li', null, x)))
+  document.getElementById('need').replaceChildren(...t.need.map((x) => el('li', null, x)))
+
+  document.getElementById('flow').replaceChildren(...t.stages.map((s, i) => {
+    const box = el('div', 'stage')
+    const head = el('div', 'stage__head')
+    head.append(el('span', 'stage__num', String(i + 1)), el('h3', null, s.h), el('span', 'tag', '⏱️ ' + s.min), el('span', 'tag slide', '📽️ ' + s.slides))
+    box.append(head)
+    if (s.p) box.append(el('p', null, s.p))
+    if (s.say) box.append(el('p', 'say', s.say))
+    if (s.rules) box.append(cards(t.rules, 'rules'))
+    if (s.compare) { const c = el('div', 'compare'); c.append(el('div', 'bad', t.bad), el('div', 'good', t.good)); box.append(c) }
+    if (s.options) {
+      const o = el('div', 'options')
+      t.options.forEach((op) => {
+        const card = el('div', 'option')
+        card.append(el('h3', null, op.name), el('span', 'fit', op.fit), el('p', null, op.p), list(op.list, 'ol'))
+        o.append(card)
+      })
+      box.append(o)
+    }
+    if (s.list) box.append(list(s.list, 'ol'))
+    if (s.summary) box.append(cards(t.summary, 'summary'))
+    if (s.after) box.append(el('p', null, s.after))
+    return box
+  }))
+
+  const tpl = document.getElementById('template')
+  const copy = el('button', 'copy', t.copy)
+  copy.addEventListener('click', () => {
+    navigator.clipboard?.writeText(t.template.map(([k, v]) => k + ': ' + v).join('\n'))
+    copy.textContent = t.copied
+    setTimeout(() => (copy.textContent = t.copy), 1500)
+  })
+  tpl.replaceChildren(copy, ...t.template.map(([k, v]) => { const d = el('div'); d.append(el('span', 'lbl', k + ': '), v); return d }))
+
+  document.getElementById('questions').replaceWith(Object.assign(list(t.questions), { id: 'questions' }))
+  document.getElementById('tips').replaceWith(Object.assign(list(t.tips), { id: 'tips' }))
+}
+
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang
+  store.set(LANG_KEY, lang)
+  render()
+}))
+document.getElementById('print').addEventListener('click', () => window.print())
+render()
+</script>
+</body>
+</html>

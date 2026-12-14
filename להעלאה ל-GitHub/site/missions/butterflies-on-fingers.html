@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>פרפרים על האצבעות · קידוד AI בסקראץ׳ · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #4a3a85;
+    --ink-soft: #6f62a8;
+    --panel: #fffaff;
+    --font: 'Rubik', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #ffd6ea 0, transparent 38%),
+      radial-gradient(circle at 88% 20%, #d7ccff 0, transparent 42%),
+      radial-gradient(circle at 25% 95%, #c9f5df 0, transparent 45%),
+      #f4eefe;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 40px; }
+  .bar { display: flex; justify-content: flex-end; }
+  .print {
+    padding: 7px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffe08a;
+    color: var(--ink); font: 800 14px var(--font); cursor: pointer; box-shadow: 3px 3px 0 rgba(74,58,133,.3);
+  }
+
+  /* Tikshuv Darom logos on a white strip */
+  .logos {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 28px;
+    margin-top: 12px; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 10px; background: #fff;
+  }
+  .logos img { height: 52px; width: auto; object-fit: contain; }
+  .logos .codarom { height: 64px; }
+
+  .hero {
+    position: relative; margin-top: 14px; padding: 22px 22px 18px; border: 3px solid var(--ink); border-radius: 12px;
+    color: #fff; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 110%, rgba(255,214,234,.35) 0 28%, transparent 28%),
+      linear-gradient(160deg, #2a1f5e, #4a3a85 55%, #7a4fc0);
+    box-shadow: 5px 5px 0 rgba(74,58,133,.3);
+  }
+  .kicker { margin: 0; font-weight: 700; opacity: .9; font-size: 14px; }
+  h1 { margin: 6px 0 4px; font-size: clamp(30px, 6vw, 46px); line-height: 1.1; }
+  .hero .sub { margin: 0; font-weight: 600; max-width: 600px; line-height: 1.55; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+  .pills .cam { background: #ff5a6e; border-color: #fff; }
+  .flutter { position: absolute; inset-inline-end: 22px; bottom: 8px; font-size: 64px; animation: fly 3s ease-in-out infinite; }
+  @keyframes fly { 50% { transform: translate(-10px, -12px) rotate(-8deg); } }
+
+  section {
+    margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+    box-shadow: 4px 4px 0 rgba(74,58,133,.22); break-inside: avoid;
+  }
+  h2 { margin: 0 0 10px; font-size: 21px; }
+  p { line-height: 1.6; }
+  .need { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .need li { padding: 8px 10px; border-radius: 8px; background: #efe8ff; font-weight: 700; line-height: 1.4; }
+  .ai { background: #e6f7ff; }
+
+  .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .num { flex: none; padding: 4px 12px; border: 3px solid var(--ink); border-radius: 8px; background: #ffd84d; font-weight: 800; }
+  .extra { padding: 2px 10px; border-radius: 999px; background: #ff5a6e; color: #fff; font-weight: 800; font-size: 13px; }
+  .step-head h2 { margin: 0; }
+  ol.do { margin: 0; padding-inline-start: 22px; line-height: 1.7; }
+  .two { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+
+  /* Scratch blocks, as they look in the editor (Hebrew interface) */
+  .code { display: flex; justify-content: center; margin: 10px 0 4px; }
+  .stack { display: inline-flex; flex-direction: column; direction: rtl; font: 700 14px var(--font); color: #fff; }
+  .b {
+    display: flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid rgba(0,0,0,.2);
+    border-radius: 4px; margin-top: -1px; white-space: nowrap;
+  }
+  .hat { border-radius: 18px 18px 4px 4px; padding-top: 12px; }
+  .ev { background: #ffbf00; color: #4a3100; }
+  .ctl { background: #ffab19; color: #4a3100; }
+  .mot { background: #4c97ff; }
+  .look { background: #9966ff; }
+  .ext { background: #0fbd8c; }
+  .op { background: #59c059; border-radius: 999px; }
+  .val, .rep {
+    display: inline-flex; align-items: center; min-width: 30px; justify-content: center; padding: 1px 8px;
+    border-radius: 999px; background: #fff; color: #333; font-weight: 700;
+  }
+  .rep { background: #0fbd8c; color: #fff; border: 1px solid rgba(0,0,0,.2); direction: ltr; }
+  .cond { direction: ltr; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: #59c059; color: #fff;
+          clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
+  .c-body { margin-inline-start: 16px; border-inline-start: 16px solid #ffab19; padding: 0; display: flex; flex-direction: column; }
+  .c-body.loop { border-color: #ffab19; }
+  .c-body .b:first-child { margin-top: 0; }
+  .c-end { height: 14px; background: #ffab19; border-radius: 0 0 4px 4px; border: 1px solid rgba(0,0,0,.2); border-top: 0; width: 120px; }
+  .c-mid { padding: 5px 12px; }
+  .hint { text-align: center; font-weight: 600; color: var(--ink-soft); margin: 6px 0 0; font-size: 14px; }
+
+  /* The hand with the finger-tip numbers the AI model gives */
+  .hand { width: 260px; max-width: 100%; }
+  .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .tips li { padding: 6px 10px; border-radius: 8px; background: #fff; border: 2px solid rgba(74,58,133,.2); font-weight: 700; }
+  .tips b { display: inline-block; min-width: 26px; text-align: center; border-radius: 999px; background: #0fbd8c; color: #fff; margin-inline-end: 6px; }
+  .tips code { direction: ltr; unicode-bidi: isolate; font-family: inherit; }
+
+  .think { background: #e9fbef; }
+  .test { background: #e8f4ff; }
+  .check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-weight: 600; }
+  .check li::before { content: '☐ '; font-size: 18px; }
+  .challenge { background: #fff7d6; }
+  .teacher { background: #f1ecff; }
+  footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .wrap { padding: 0; max-width: none; }
+    section, .hero { box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .flutter { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><button class="print" onclick="print()">🖨️ הדפסה</button></div>
+
+  <div class="logos" aria-label="תקשוב דרום">
+    <img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום" />
+    <img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום" />
+    <img class="codarom" src="/brand/codarom-logo.webp" alt="קודרום" />
+  </div>
+
+  <header class="hero">
+    <p class="kicker">קידוד AI · סקראץ׳ + בינה מלאכותית · שבוע קודרום</p>
+    <h1>פרפרים על האצבעות</h1>
+    <p class="sub">ניצור פרויקט בסקראץ׳ עם מודל בינה מלאכותית שמזהה את כף היד. הפרפרים ינחתו על קצות האצבעות שלנו, ינופפו בכנפיים כשהיד למעלה וייעלמו כשהיד יורדת.</p>
+    <div class="pills">
+      <span>כיתות ד׳–ו׳</span>
+      <span>רמת מתחילים ⭐</span>
+      <span>45 דקות</span>
+      <span class="cam">📷 נדרשת מצלמת אינטרנט</span>
+    </div>
+    <span class="flutter" aria-hidden="true">🦋</span>
+  </header>
+
+  <section>
+    <h2>מה נלמד?</h2>
+    <ul class="need">
+      <li class="ai">🤖 איך מודל בינה מלאכותית "רואה" כף יד: 21 נקודות עם מספרים</li>
+      <li>📍 צירי x ו-y: איפה כל אצבע נמצאת על הבמה</li>
+      <li>🔁 לולאה שבודקת שוב ושוב</li>
+      <li>❓ תנאי "אם… אחרת"</li>
+      <li>🦋 שכפול דמות והתאמת הקוד שלה</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>שלבי העבודה</h2>
+    <ol class="do">
+      <li>כניסה לסביבת העבודה</li>
+      <li>הוספת ההרחבה Handpose2Scratch</li>
+      <li>דמות הפרפר</li>
+      <li>מספרי האצבעות <span class="extra">העשרה</span></li>
+      <li>כתיבת הקוד: הפרפר נוחת על האצבע</li>
+      <li>תנאי: למעלה מנופף, למטה נעלם</li>
+      <li>שכפול: פרפר על כל אצבע</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 1</span><h2>נכנסים לסביבת העבודה</h2></div>
+    <ol class="do">
+      <li>פותחים את <b>Stretch3</b>, סקראץ׳ עם הרחבות של בינה מלאכותית: <a href="https://stretch3.github.io/" target="_blank" rel="noopener noreferrer" dir="ltr">stretch3.github.io</a>. היא חינמית ולא צריך להירשם.</li>
+      <li>אפשר לעבוד גם בסביבה שבית הספר משתמש בה, אם יש בה את ההרחבה Handpose2Scratch.</li>
+      <li>מוחקים את דמות החתול: לחיצה ימנית עליו ← <b>מחיקה</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 2</span><h2>מוסיפים את ההרחבה</h2></div>
+    <ol class="do">
+      <li>לוחצים על כפתור <b>הוספת הרחבה</b> בפינה השמאלית התחתונה של המסך.</li>
+      <li>בוחרים ב-<b dir="ltr">Handpose2Scratch</b> (כף יד ירוקה).</li>
+      <li>ההרחבה מתווספת לרשימת הקטגוריות, עם פקודות ירוקות חדשות. אם הדפדפן שואל, מאשרים לו להשתמש במצלמה.</li>
+    </ol>
+    <p class="hint">ההרחבה מפעילה מודל בינה מלאכותית שמזהה כף יד בתמונה מהמצלמה, ומחזיר את המיקום של כל אצבע.</p>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 3</span><h2>דמות הפרפר</h2></div>
+    <div class="two">
+      <ol class="do">
+        <li>לוחצים על <b>בחירת דמות</b> ומחפשים <b dir="ltr">Butterfly</b>. בוחרים פרפר שיש לו כמה תלבושות (כנפיים פתוחות וסגורות).</li>
+        <li>מקטינים את הפרפר: בתיבת <b>גודל</b> כותבים <b>40</b>.</li>
+        <li>מוסיפים פקודות אתחול של מקום ותלבושת:</li>
+      </ol>
+      <div class="code">
+        <div class="stack">
+          <div class="b hat ev">כאשר לוחצים על 🏁</div>
+          <div class="b mot">קפוץ אל x: <span class="val">0</span> y: <span class="val">0</span></div>
+          <div class="b look">קבע תלבושת ל <span class="val">butterfly-a ▾</span></div>
+          <div class="b look">נקה אפקטים גרפיים</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 4</span><h2>איך הבינה המלאכותית רואה את היד?</h2><span class="extra">העשרה</span></div>
+    <div class="two">
+      <div>
+        <p>המודל לא "רואה" יד כמונו. הוא מוצא בה <b>21 נקודות</b> ונותן לכל אחת מספר: 1 היא שורש כף היד, ומכל אצבע יש 4 נקודות. בפעילות הזאת נשתמש ב<b>קצות האצבעות</b>:</p>
+        <ul class="tips">
+          <li><b>5</b> אגודל · <code>thumb</code></li>
+          <li><b>9</b> אצבע מורה · <code>index finger</code></li>
+          <li><b>13</b> אצבע אמצעית · <code>middle finger</code></li>
+          <li><b>17</b> קמיצה · <code>ring finger</code></li>
+          <li><b>21</b> זרת · <code>little finger</code></li>
+        </ul>
+      </div>
+      <svg class="hand" viewBox="0 0 260 300" role="img" aria-label="כף יד עם מספרי קצות האצבעות: אגודל 5, מורה 9, אמצעית 13, קמיצה 17, זרת 21">
+        <g fill="#ffc9a3" stroke="#c98a63" stroke-width="3" stroke-linejoin="round">
+          <path d="M70 290 L62 170 Q58 140 80 130 L200 130 Q222 140 218 170 L205 290 Z" />
+          <rect x="62" y="62" width="30" height="100" rx="15" />
+          <rect x="98" y="30" width="30" height="120" rx="15" />
+          <rect x="134" y="22" width="30" height="125" rx="15" />
+          <rect x="170" y="42" width="30" height="110" rx="15" />
+          <rect x="196" y="150" width="30" height="95" rx="15" transform="rotate(-45 211 197)" />
+        </g>
+        <g font-family="Rubik, sans-serif" font-weight="800" font-size="14" text-anchor="middle" fill="#fff">
+          <circle cx="77" cy="74" r="13" fill="#0fbd8c" /><text x="77" y="79">21</text>
+          <circle cx="113" cy="42" r="13" fill="#0fbd8c" /><text x="113" y="47">17</text>
+          <circle cx="149" cy="34" r="13" fill="#0fbd8c" /><text x="149" y="39">13</text>
+          <circle cx="185" cy="54" r="13" fill="#0fbd8c" /><text x="185" y="59">9</text>
+          <circle cx="240" cy="150" r="13" fill="#0fbd8c" /><text x="240" y="155">5</text>
+          <circle cx="137" cy="276" r="13" fill="#4a3a85" /><text x="137" y="281">1</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 5</span><h2>הפרפר נוחת על האצבע</h2></div>
+    <p>נרצה שבלחיצה על הדגל המצלמה תידלק, והפרפר יקפוץ <b>שוב ושוב</b> אל המקום של קצה האצבע המורה (נקודה 9). כך הוא יזוז יחד עם האצבע.</p>
+    <div class="code">
+      <div class="stack">
+        <div class="b hat ev">כאשר לוחצים על 🏁</div>
+        <div class="b mot">קפוץ אל x: <span class="val">0</span> y: <span class="val">0</span></div>
+        <div class="b look">קבע תלבושת ל <span class="val">butterfly-a ▾</span></div>
+        <div class="b look">נקה אפקטים גרפיים</div>
+        <div class="b ext">turn video <span class="val">on ▾</span></div>
+        <div class="b ctl">לעולמים</div>
+        <div class="c-body loop">
+          <div class="b mot">קפוץ אל x: <span class="rep">index finger (9) ▾ x</span> y: <span class="rep">index finger (9) ▾ y</span></div>
+        </div>
+        <div class="c-end"></div>
+      </div>
+    </div>
+    <ol class="do">
+      <li>את הפקודה <b dir="ltr">turn video on</b> לוקחים מההרחבה הירוקה. היא מדליקה את המצלמה.</li>
+      <li>את <b>קפוץ אל x: y:</b> לוקחים מקטגוריית <b>תנועה</b>.</li>
+      <li>בתוך העיגול של x גוררים את הפקודה הירוקה של <b>x</b> ובוחרים <b>9</b>. בתוך העיגול של y גוררים את הפקודה של <b>y</b> ובוחרים שוב <b>9</b>.</li>
+    </ol>
+    <p class="hint">לוחצים על הדגל ומראים למצלמה את כף היד. הפרפר נוחת על קצה האצבע המורה? 🦋</p>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 6</span><h2>תנאי: יד למעלה או למטה?</h2></div>
+    <p>בבמה של סקראץ׳ ציר <b>y</b> הוא הגובה: 0 באמצע, מספרים חיוביים למעלה ומספרים שליליים למטה. לכן עלינו לבדוק שוב ושוב:</p>
+    <ul class="need">
+      <li class="ai"><b>אם</b> ה-y של האצבע המורה גדול מ-0 (היד בחצי העליון של המסך): הפרפר מנופף בכנפיים ונראה ברור.</li>
+      <li class="ai"><b>אחרת</b> (היד בחצי התחתון): הפרפר כמעט נעלם.</li>
+    </ul>
+    <div class="code">
+      <div class="stack">
+        <div class="b ctl">לעולמים</div>
+        <div class="c-body loop">
+          <div class="b mot">קפוץ אל x: <span class="rep">index finger (9) ▾ x</span> y: <span class="rep">index finger (9) ▾ y</span></div>
+          <div class="b ctl">אם <span class="cond"><span class="rep">index finger (9) ▾ y</span> &gt; <span class="val">0</span></span> אז</div>
+          <div class="c-body">
+            <div class="b look">התלבושת הבאה</div>
+            <div class="b look">קבע אפקט <span class="val">רוח רפאים ▾</span> ל <span class="val">0</span></div>
+          </div>
+          <div class="b ctl c-mid">אחרת</div>
+          <div class="c-body">
+            <div class="b look">קבע אפקט <span class="val">רוח רפאים ▾</span> ל <span class="val">80</span></div>
+          </div>
+          <div class="c-end"></div>
+        </div>
+        <div class="c-end"></div>
+      </div>
+    </div>
+    <ol class="do">
+      <li>את <b>אם… אחרת</b> לוקחים מקטגוריית <b>בקרה</b>, ושמים אותו בתוך הלולאה, מתחת ל"קפוץ אל".</li>
+      <li>במשושה של התנאי שמים את הפקודה <b>__ &gt; __</b> מקטגוריית <b>הפעלה</b>.</li>
+      <li>בצד הראשון גוררים את ה-<b>y</b> של האצבע המורה (9), ובצד השני כותבים <b>0</b>.</li>
+      <li><b>התלבושת הבאה</b> מחליפה בין כנפיים פתוחות לסגורות, וכך הפרפר מנופף.</li>
+    </ol>
+  </section>
+
+  <section class="test">
+    <h2>🔍 בודקים</h2>
+    <ul class="check">
+      <li>לוחצים על הדגל ומרימים את היד גבוה מול המצלמה. הפרפר מנופף בכנפיים?</li>
+      <li>מורידים את היד נמוך. הפרפר כמעט נעלם?</li>
+      <li>מזיזים את האצבע לאט מצד לצד. הפרפר זז איתה?</li>
+    </ul>
+    <p class="hint">הזיהוי תלוי באור בחדר, במרחק מהמצלמה ובזווית של היד. אם הפרפר קופץ, מתקרבים למצלמה ומחזיקים את היד פתוחה וישרה.</p>
+  </section>
+
+  <section>
+    <div class="step-head"><span class="num">שלב 7</span><h2>שכפול: פרפר על כל אצבע</h2></div>
+    <ol class="do">
+      <li>לוחצים לחיצה ימנית על דמות הפרפר ובוחרים <b>שכפול</b>.</li>
+      <li>בקוד של הפרפר החדש מחליפים את <b>9</b> ב-<b>5</b> בכל המקומות: ב-x, ב-y ובתנאי. עכשיו הוא יושב על האגודל.</li>
+      <li>כדי שיהיה בצבע אחר, מוסיפים לקוד שלו לפני הלולאה: <b>קבע אפקט צבע ל 50</b>.</li>
+    </ol>
+    <div class="code">
+      <div class="stack">
+        <div class="b mot">קפוץ אל x: <span class="rep">thumb (5) ▾ x</span> y: <span class="rep">thumb (5) ▾ y</span></div>
+        <div class="b ctl">אם <span class="cond"><span class="rep">thumb (5) ▾ y</span> &gt; <span class="val">0</span></span> אז</div>
+      </div>
+    </div>
+    <p class="hint">לוחצים על הדגל, פותחים את כף היד וצופים בשני הפרפרים. בהצלחה! 🦋🦋</p>
+  </section>
+
+  <section class="think">
+    <h2>💭 חושבים על הבינה המלאכותית</h2>
+    <ul class="check">
+      <li>מה קורה לפרפרים כשמסתירים את היד, או כשיש שתי ידיים מול המצלמה? למה?</li>
+      <li>המודל אומן על הרבה תמונות של ידיים. איזה סוג תמונות היה עוזר לו לזהות כל יד, של כל ילד?</li>
+      <li>המודל רץ בתוך הדפדפן, והתמונה מהמצלמה לא נשלחת לשום מקום. למה זה חשוב?</li>
+    </ul>
+  </section>
+
+  <section class="challenge">
+    <h2>🏆 אתגרים</h2>
+    <ul class="check">
+      <li>שכפלו עוד שלושה פרפרים, כך שיהיה פרפר על כל אחת מחמש האצבעות (5, 9, 13, 17, 21), כל אחד בצבע אחר.</li>
+      <li>הוסיפו צליל של זמזום כשהיד עולה למעלה.</li>
+      <li>במקום לבדוק את הגובה, בדקו את הצד: אם ה-x של האצבע גדול מ-0, הפרפר פונה ימינה, ואחרת שמאלה.</li>
+    </ul>
+  </section>
+
+  <section class="teacher">
+    <h2>👩‍🏫 למורה</h2>
+    <ul class="check">
+      <li>מקרינים את שלבים 1–5 ממחשב המורה, ואחר כך התלמידים ממשיכים במחשבים שלהם. כל מחשב צריך מצלמת אינטרנט.</li>
+      <li>אם אין מצלמה בכל מחשב, עובדים בזוגות: אחד מראה את היד, והשני כותב את הקוד.</li>
+      <li>הפעילות נבנתה בהשראת "זבובים על היד" של תכנית חשיבה מחשובית ורובוטיקה. מי שסיים יכול לעבור אליה: שם הזבובים משנים כיוון כשהופכים את כף היד.</li>
+    </ul>
+  </section>
+
+  <footer>
+    תקשוב מחוז דרום · חשיבה מחשובית ורובוטיקה · שבוע קודרום<br />
+    פיתוח הפעילות: אשר נחמני
+  </footer>
+</div>
+</body>
+</html>
