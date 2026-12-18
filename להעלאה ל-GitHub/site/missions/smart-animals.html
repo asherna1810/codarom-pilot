@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>חיות חכמות עם מיקרוביט · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1f4a3d;
+    --ink-soft: #4d7468;
+    --panel: #fffdf6;
+    --line: #1f4a3d;
+    --font: 'Rubik', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 6%, #ffe3c2 0, transparent 36%),
+      radial-gradient(circle at 92% 18%, #c9f1e2 0, transparent 40%),
+      radial-gradient(circle at 30% 96%, #fff0a8 0, transparent 42%),
+      #f3f8ef;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 16px 16px 40px; }
+  .bar { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn {
+    padding: 7px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffd84d;
+    color: var(--ink); font: 800 14px var(--font); cursor: pointer; box-shadow: 3px 3px 0 rgba(31,74,61,.3);
+  }
+  .btn.alt { background: #fff; }
+  /* Where a logo strip would be: a plain line */
+  .topline { height: 0; margin: 14px 0 0; border-top: 4px solid var(--line); border-radius: 4px; }
+
+  .hero {
+    position: relative; margin-top: 14px; padding: 22px 22px 18px; border: 3px solid var(--ink); border-radius: 12px;
+    color: #fff; overflow: hidden;
+    background:
+      radial-gradient(circle at 88% 115%, rgba(255,216,77,.35) 0 30%, transparent 30%),
+      linear-gradient(160deg, #143a30, #1f4a3d 50%, #2f7a5f);
+    box-shadow: 5px 5px 0 rgba(31,74,61,.3);
+  }
+  .kicker { margin: 0; font-weight: 700; opacity: .9; font-size: 14px; }
+  h1 { margin: 6px 0 4px; font-size: clamp(30px, 6vw, 46px); line-height: 1.1; }
+  .hero .sub { margin: 0; font-weight: 600; max-width: 620px; line-height: 1.55; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+  .zoo { position: absolute; inset-inline-end: 20px; bottom: 10px; font-size: 44px; letter-spacing: 4px; }
+  @media (max-width: 640px) { .zoo { position: static; margin-top: 10px; } }
+
+  section {
+    margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+    box-shadow: 4px 4px 0 rgba(31,74,61,.2);
+  }
+  h2 { margin: 0 0 10px; font-size: 21px; }
+  h3 { margin: 14px 0 6px; font-size: 17px; }
+  p { line-height: 1.6; }
+  ol, ul { line-height: 1.7; }
+  .need { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .need li { padding: 8px 10px; border-radius: 8px; background: #e7f5ec; font-weight: 700; line-height: 1.4; }
+  .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: st; }
+  .stages li { counter-increment: st; padding: 10px; border-radius: 8px; background: #fff; border: 2px solid rgba(31,74,61,.2); font-weight: 600; line-height: 1.45; }
+  .stages li::before { content: 'שלב ' counter(st); display: inline-block; margin-bottom: 4px; padding: 1px 10px; border-radius: 999px; background: #ffd84d; font-weight: 800; }
+  .stages b { display: block; }
+
+  /* The four animal cards at the top */
+  .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .pick a { display: block; padding: 12px; border: 3px solid var(--ink); border-radius: 10px; color: var(--ink); text-decoration: none; font-weight: 700; line-height: 1.45; box-shadow: 3px 3px 0 rgba(31,74,61,.2); }
+  .pick a:hover { transform: translateY(-2px); }
+  .pick .em { font-size: 36px; display: block; }
+  .pick .sense { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.75); font-size: 13px; }
+
+  /* One animal */
+  .animal { border-width: 4px; }
+  .animal-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .animal-head .em { font-size: 48px; }
+  .animal-head h2 { margin: 0; font-size: 26px; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font-weight: 800; font-size: 13px; }
+  .tag.v2 { background: #ff6b5a; color: #fff; border-color: #ff6b5a; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+  .algo { margin: 0; padding: 10px 12px 10px 12px; padding-inline-start: 34px; border-radius: 8px; background: #fff; border: 2px dashed rgba(31,74,61,.35); font-weight: 600; }
+  .algo li { margin: 2px 0; }
+  .kw { display: inline-block; padding: 0 6px; border-radius: 4px; background: #e7f5ec; font-weight: 800; }
+  .place { padding: 10px 12px; border-radius: 8px; background: #fff7d6; font-weight: 600; line-height: 1.55; }
+
+  /* MakeCode blocks (Hebrew interface), drawn in HTML */
+  .code { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 6px 0; }
+  .stack { display: inline-flex; flex-direction: column; font: 700 14px var(--font); color: #fff; direction: rtl; }
+  .b { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 4px; margin-top: -1px; }
+  .hat { border-radius: 14px 14px 4px 4px; padding-top: 11px; }
+  .basic { background: #1e90ff; }
+  .input { background: #c724b1; }
+  .music { background: #e63022; }
+  .logic { background: #00a4a6; }
+  .loops { background: #00aa00; }
+  .vars { background: #dc143c; }
+  .val { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 1px 8px; border-radius: 999px; background: #fff; color: #333; }
+  .cond { direction: ltr; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; background: #00a4a6; border: 1px solid rgba(0,0,0,.2); border-radius: 4px;
+          clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
+  .rep { display: inline-flex; padding: 1px 8px; border-radius: 999px; background: #c724b1; border: 1px solid rgba(0,0,0,.25); }
+  .body { margin-inline-start: 14px; border-inline-start: 14px solid; display: flex; flex-direction: column; }
+  .body > .b:first-child { margin-top: 0; }
+  .body.basic-c { border-color: #1e90ff; }
+  .body.input-c { border-color: #c724b1; }
+  .body.logic-c { border-color: #00a4a6; }
+  .end { height: 12px; width: 110px; border: 1px solid rgba(0,0,0,.18); border-top: 0; border-radius: 0 0 4px 4px; }
+  .leds { display: inline-grid; grid-template-columns: repeat(5, 9px); gap: 2px; padding: 4px; border-radius: 4px; background: #fff; direction: ltr; }
+  .leds i { width: 9px; height: 9px; border-radius: 2px; background: #ddd; }
+  .leds i.on { background: #e5253a; }
+  .js { margin-top: 8px; }
+  .js summary { cursor: pointer; font-weight: 800; }
+  .js pre { direction: ltr; text-align: left; margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #102a22; color: #d8ffe9; font: 13px/1.5 ui-monospace, Menlo, monospace; overflow-x: auto; }
+  .copy { margin-top: 6px; }
+  .hint { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+
+  /* Printable templates: true size in millimetres */
+  .tpl-wrap { display: flex; justify-content: center; }
+  .tpl { width: 100%; max-width: 520px; height: auto; background: #fff; border: 2px solid rgba(31,74,61,.25); border-radius: 8px; }
+  .tpl text { font-family: var(--font); }
+
+  .think { background: #e8f4ff; }
+  .challenge { background: #fff7d6; }
+  .teacher { background: #f1ecff; }
+  footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+  /* Print: either everything, or only one animal's template (body.print-one + .target) */
+  .print-only { display: none; }
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    body { background: #fff; }
+    .bar, .copy, .no-print { display: none !important; }
+    .wrap { padding: 0; max-width: none; }
+    section, .hero { box-shadow: none; break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .js { display: none; }
+    /* Each template fits one A4 page at true size (the window must stay 52×42 mm) */
+    .tpl-page { break-before: page; border: 0; padding: 0; margin: 0; background: #fff; }
+    .tpl-page h2 { font-size: 15pt; margin: 0 0 1mm; }
+    .tpl-page .hint { font-size: 9pt; margin: 0 0 2mm; line-height: 1.35; }
+    .tpl-page .tpl { width: 180mm; height: 236mm; max-width: none; border: 0; border-radius: 0; }
+    .print-only { display: block; }
+    body.print-one .wrap > *:not(.target) { display: none !important; }
+    body.print-one .target { break-before: auto; border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button class="btn alt" onclick="printAll()">🖨️ הדפסת הכול</button>
+  </div>
+
+  <div class="topline" role="presentation"></div>
+
+  <header class="hero">
+    <p class="kicker">מעבדת מיקרוביט · יוצרים מחומרים ממוחזרים</p>
+    <h1>חיות חכמות עם מיקרוביט</h1>
+    <p class="sub">בונים חיה מקרטון ומחומרים ממוחזרים, מצמידים אליה את כרטיס המיקרוביט ומתכנתים אותה להגיב לעולם: לחושך, למגע, לקול ולתנועה. לכל חיה יש תבנית להדפסה, אלגוריתם וקוד מוכן.</p>
+    <div class="pills">
+      <span>כיתות ד׳–ו׳</span>
+      <span>2–3 שיעורים</span>
+      <span>4 חיות לבחירה</span>
+      <span>MakeCode · בלוקים</span>
+    </div>
+    <p class="kicker" style="margin-top:10px">יוצר הפעילות: אשר נחמני</p>
+    <div class="zoo" aria-hidden="true">🦉🐶🐸🐝</div>
+  </header>
+
+  <section>
+    <h2>🧰 מה צריך</h2>
+    <ul class="need">
+      <li>💻 כרטיס מיקרוביט, כבל USB ומארז סוללות</li>
+      <li>🖨️ התבנית של החיה, מודפסת על A4</li>
+      <li>📦 קרטון: קופסת דגני בוקר, גליל נייר טואלט, קופסת ביצים</li>
+      <li>✂️ מספריים, דבק חם או דבק סלוטייפ, סלוטייפ דו־צדדי</li>
+      <li>🖍️ צבעים, טושים, נייר צבעוני</li>
+      <li>🧷 קישוטים: פקקים, צמר, כפתורים, מקלות ארטיק</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🪜 שלבי העבודה</h2>
+    <ol class="stages">
+      <li><b>בוחרים חיה</b>קוראים את האלגוריתם שלה ומחליטים איך היא תגיב.</li>
+      <li><b>אוספים חומרים</b>קרטון וחומרים ממוחזרים מהבית ומהכיתה.</li>
+      <li><b>גוזרים ומרכיבים</b>מדביקים את התבנית על קרטון, גוזרים, צובעים ומקשטים.</li>
+      <li><b>מתכנתים</b>בונים את הקוד ב-MakeCode לפי האלגוריתם ובודקים בסימולטור.</li>
+      <li><b>מורידים ומחברים</b>מורידים את הקוד לכרטיס, מצמידים אותו לחיה ומחברים סוללה.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>🐾 בחרו חיה</h2>
+    <div class="pick">
+      <a href="#owl" style="background:#efe3ff"><span class="em">🦉</span>ינשוף הלילה<br><span class="sense">חיישן אור</span></a>
+      <a href="#dog" style="background:#ffe7cc"><span class="em">🐶</span>הכלב הנאמן<br><span class="sense">כפתורים וניעור</span></a>
+      <a href="#frog" style="background:#dcf5d6"><span class="em">🐸</span>הצפרדע המקפצת<br><span class="sense">חיישן קול · V2</span></a>
+      <a href="#bee" style="background:#fff3b0"><span class="em">🐝</span>הדבורה המזמזמת<br><span class="sense">הטיה ומגע בלוגו · V2</span></a>
+    </div>
+    <p class="hint">החיות המסומנות V2 צריכות מיקרוביט מהדגם החדש, עם מיקרופון ולוגו רגיש למגע. בדגם V1 שומעים צלילים רק עם אוזניות או רמקול מחוברים.</p>
+  </section>
+
+  <!-- ============ OWL ============ -->
+  <section class="animal" id="owl" style="background:#f7f1ff">
+    <div class="animal-head"><span class="em">🦉</span><h2>ינשוף הלילה</h2><span class="tag">חיישן אור</span><span class="tag">V1 + V2</span></div>
+    <p>הינשוף ישן ביום. כשמחשיך הוא פוקח עיניים גדולות וקורא "הו־הו". המיקרוביט משתמש בנורות שלו כדי למדוד כמה אור יש בחדר.</p>
+    <div class="cols">
+      <div>
+        <h3>🧠 האלגוריתם</h3>
+        <ol class="algo">
+          <li>בהפעלה: מציגים <span class="kw">עיניים עצומות</span>.</li>
+          <li>חוזרים <span class="kw">לעולמים</span>:</li>
+          <li><span class="kw">אם</span> רמת האור קטנה מ-40 (חושך):</li>
+          <li>&nbsp;&nbsp;מציגים <span class="kw">עיניים פקוחות</span> ומנגנים צליל "הו־הו".</li>
+          <li><span class="kw">אחרת</span> (אור):</li>
+          <li>&nbsp;&nbsp;מציגים <span class="kw">עיניים עצומות</span>.</li>
+          <li>מחכים שנייה ובודקים שוב.</li>
+        </ol>
+        <h3>📍 איפה שמים את המיקרוביט</h3>
+        <p class="place">הכרטיס נכנס לחלון שבבטן של הינשוף, עם הנורות כלפי חוץ: הן העיניים שלו. אסור לכסות את הנורות, כי דרכן המיקרוביט מודד את האור. את מארז הסוללות מדביקים מאחור.</p>
+      </div>
+      <div>
+        <h3>🧩 הקוד בבלוקים</h3>
+        <div class="code">
+          <div class="stack">
+            <div class="b basic hat">בהפעלה</div>
+            <div class="body basic-c"><div class="b basic">הצג נורות <span class="leds"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span></div></div>
+            <div class="end basic"></div>
+          </div>
+          <div class="stack">
+            <div class="b basic hat">לעולמים</div>
+            <div class="body basic-c">
+              <div class="b logic">אם <span class="cond"><span class="rep">רמת אור</span> &lt; <span class="val">40</span></span> אז</div>
+              <div class="body logic-c">
+                <div class="b basic">הצג נורות <span class="leds"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span></div>
+                <div class="b music">נגן צליל <span class="val">C</span> למשך <span class="val">½</span> פעימה</div>
+                <div class="b music">נגן צליל <span class="val">A</span> למשך <span class="val">½</span> פעימה</div>
+              </div>
+              <div class="b logic">אחרת</div>
+              <div class="body logic-c">
+                <div class="b basic">הצג נורות <span class="leds"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span></div>
+              </div>
+              <div class="end logic"></div>
+              <div class="b basic">השהה (מ״ש) <span class="val">1000</span></div>
+            </div>
+            <div class="end basic"></div>
+          </div>
+        </div>
+        <details class="js"><summary>💻 הקוד ב-JavaScript (להדבקה ב-MakeCode)</summary><pre id="code-owl">basic.showLeds(`
+    . . . . .
+    # # . # #
+    . . . . .
+    . . . . .
+    . . # . .
+    `)
+basic.forever(function () {
+    if (input.lightLevel() &lt; 40) {
+        basic.showLeds(`
+            . . . . .
+            # # . # #
+            # # . # #
+            . . . . .
+            . . # . .
+            `)
+        music.playTone(262, music.beat(BeatFraction.Half))
+        music.playTone(220, music.beat(BeatFraction.Half))
+    } else {
+        basic.showLeds(`
+            . . . . .
+            # # . # #
+            . . . . .
+            . . . . .
+            . . # . .
+            `)
+    }
+    basic.pause(1000)
+})</pre><button class="btn alt copy" onclick="copyCode('code-owl', this)">📋 העתקת הקוד</button></details>
+      </div>
+    </div>
+    <p class="hint">💡 בודקים: מכסים את המיקרוביט בכף היד. בסימולטור של MakeCode גוררים את מחוון האור למטה.</p>
+    <div class="no-print"><button class="btn" onclick="printOne('tpl-owl')">🖨️ הדפסת התבנית של הינשוף</button></div>
+  </section>
+
+  <!-- ============ DOG ============ -->
+  <section class="animal" id="dog" style="background:#fff5ea">
+    <div class="animal-head"><span class="em">🐶</span><h2>הכלב הנאמן</h2><span class="tag">כפתורים וניעור</span><span class="tag">V1 + V2</span></div>
+    <p>הכלב מנמנם עד שמלטפים אותו. לחיצה על כפתור A היא ליטוף, כפתור B הוא חיבוק, וניעור מקפיץ אותו מהמקום.</p>
+    <div class="cols">
+      <div>
+        <h3>🧠 האלגוריתם</h3>
+        <ol class="algo">
+          <li>בהפעלה: מציגים <span class="kw">פרצוף ישן</span>.</li>
+          <li><span class="kw">כאשר</span> לוחצים על כפתור A (ליטוף): מציגים <span class="kw">פרצוף שמח</span> ומנגנים "הב־הב".</li>
+          <li><span class="kw">כאשר</span> לוחצים על כפתור B (חיבוק): מציגים <span class="kw">לב</span>.</li>
+          <li><span class="kw">כאשר</span> מנערים את הכלב: מציגים <span class="kw">פרצוף מופתע</span> ומנגנים צליל נמוך.</li>
+        </ol>
+        <h3>📍 איפה שמים את המיקרוביט</h3>
+        <p class="place">הכרטיס נכנס לחלון שבפנים של הכלב: הנורות הן ההבעות שלו. כפתור A וכפתור B צריכים להישאר חשופים משני הצדדים, כדי שיהיה אפשר ללטף ולחבק. את מארז הסוללות מדביקים בגב.</p>
+      </div>
+      <div>
+        <h3>🧩 הקוד בבלוקים</h3>
+        <div class="code">
+          <div class="stack">
+            <div class="b basic hat">בהפעלה</div>
+            <div class="body basic-c"><div class="b basic">הצג סמל <span class="val">😴 ישן</span></div></div>
+            <div class="end basic"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר כפתור <span class="val">A</span> נלחץ</div>
+            <div class="body input-c">
+              <div class="b basic">הצג סמל <span class="val">🙂 שמח</span></div>
+              <div class="b music">נגן צליל <span class="val">C5</span> למשך <span class="val">⅛</span> פעימה</div>
+              <div class="b music">נגן צליל <span class="val">E5</span> למשך <span class="val">⅛</span> פעימה</div>
+            </div>
+            <div class="end input"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר כפתור <span class="val">B</span> נלחץ</div>
+            <div class="body input-c"><div class="b basic">הצג סמל <span class="val">❤️ לב</span></div></div>
+            <div class="end input"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר <span class="val">ניעור</span></div>
+            <div class="body input-c">
+              <div class="b basic">הצג סמל <span class="val">😮 מופתע</span></div>
+              <div class="b music">נגן צליל <span class="val">G3</span> למשך <span class="val">¼</span> פעימה</div>
+            </div>
+            <div class="end input"></div>
+          </div>
+        </div>
+        <details class="js"><summary>💻 הקוד ב-JavaScript (להדבקה ב-MakeCode)</summary><pre id="code-dog">input.onButtonPressed(Button.A, function () {
+    basic.showIcon(IconNames.Happy)
+    music.playTone(523, music.beat(BeatFraction.Eighth))
+    music.playTone(659, music.beat(BeatFraction.Eighth))
+})
+input.onButtonPressed(Button.B, function () {
+    basic.showIcon(IconNames.Heart)
+})
+input.onGesture(Gesture.Shake, function () {
+    basic.showIcon(IconNames.Surprised)
+    music.playTone(196, music.beat(BeatFraction.Quarter))
+})
+basic.showIcon(IconNames.Asleep)</pre><button class="btn alt copy" onclick="copyCode('code-dog', this)">📋 העתקת הקוד</button></details>
+      </div>
+    </div>
+    <p class="hint">💡 בודקים: לוחצים על A ועל B, ומנערים בעדינות. בסימולטור לוחצים על הכפתורים ועל SHAKE.</p>
+    <div class="no-print"><button class="btn" onclick="printOne('tpl-dog')">🖨️ הדפסת התבנית של הכלב</button></div>
+  </section>
+
+  <!-- ============ FROG ============ -->
+  <section class="animal" id="frog" style="background:#f0fbec">
+    <div class="animal-head"><span class="em">🐸</span><h2>הצפרדע המקפצת</h2><span class="tag">חיישן קול</span><span class="tag v2">רק V2</span></div>
+    <p>הצפרדע קופצת בכל פעם שמוחאים כפיים, וסופרת כמה קפיצות עשתה. לחיצה על A מראה את מספר הקפיצות.</p>
+    <div class="cols">
+      <div>
+        <h3>🧠 האלגוריתם</h3>
+        <ol class="algo">
+          <li>בהפעלה: <span class="kw">קפיצות = 0</span>, ומציגים <span class="kw">פרצוף שמח</span>.</li>
+          <li><span class="kw">כאשר</span> שומעים קול חזק (מחיאת כף):</li>
+          <li>&nbsp;&nbsp;מגדילים את <span class="kw">קפיצות</span> ב-1.</li>
+          <li>&nbsp;&nbsp;מציגים <span class="kw">חץ למעלה</span>, מחכים רגע וחוזרים לפרצוף שמח.</li>
+          <li><span class="kw">כאשר</span> לוחצים על כפתור A: מציגים את <span class="kw">מספר הקפיצות</span>.</li>
+        </ol>
+        <h3>📍 איפה שמים את המיקרוביט</h3>
+        <p class="place">הכרטיס נכנס לחלון שבבטן של הצפרדע. ליד הלוגו שבראש הכרטיס יש חור קטן של מיקרופון: אסור לכסות אותו, אחרת הצפרדע לא תשמע. כפתור A נשאר חשוף, ואת הסוללות מדביקים מאחור.</p>
+      </div>
+      <div>
+        <h3>🧩 הקוד בבלוקים</h3>
+        <div class="code">
+          <div class="stack">
+            <div class="b basic hat">בהפעלה</div>
+            <div class="body basic-c">
+              <div class="b vars">קבע <span class="val">קפיצות</span> ל <span class="val">0</span></div>
+              <div class="b basic">הצג סמל <span class="val">🙂 שמח</span></div>
+            </div>
+            <div class="end basic"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר צליל <span class="val">חזק</span></div>
+            <div class="body input-c">
+              <div class="b vars">שנה <span class="val">קפיצות</span> ב <span class="val">1</span></div>
+              <div class="b basic">הצג חץ <span class="val">⬆ צפון</span></div>
+              <div class="b basic">השהה (מ״ש) <span class="val">300</span></div>
+              <div class="b basic">הצג סמל <span class="val">🙂 שמח</span></div>
+            </div>
+            <div class="end input"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר כפתור <span class="val">A</span> נלחץ</div>
+            <div class="body input-c"><div class="b basic">הצג מספר <span class="val">קפיצות</span></div></div>
+            <div class="end input"></div>
+          </div>
+        </div>
+        <details class="js"><summary>💻 הקוד ב-JavaScript (להדבקה ב-MakeCode)</summary><pre id="code-frog">let jumps = 0
+input.onSound(DetectedSound.Loud, function () {
+    jumps += 1
+    basic.showArrow(ArrowNames.North)
+    basic.pause(300)
+    basic.showIcon(IconNames.Happy)
+})
+input.onButtonPressed(Button.A, function () {
+    basic.showNumber(jumps)
+})
+basic.showIcon(IconNames.Happy)</pre><button class="btn alt copy" onclick="copyCode('code-frog', this)">📋 העתקת הקוד</button></details>
+      </div>
+    </div>
+    <p class="hint">💡 בודקים: מוחאים כף אחת קרוב לצפרדע. בסימולטור גוררים את מחוון הקול למעלה.</p>
+    <div class="no-print"><button class="btn" onclick="printOne('tpl-frog')">🖨️ הדפסת התבנית של הצפרדע</button></div>
+  </section>
+
+  <!-- ============ BEE ============ -->
+  <section class="animal" id="bee" style="background:#fffbe4">
+    <div class="animal-head"><span class="em">🐝</span><h2>הדבורה המזמזמת</h2><span class="tag">הטיה ומגע</span><span class="tag v2">רק V2</span></div>
+    <p>הדבורה עפה לכיוון שמטים אותה ומזמזמת. כשנוגעים בלוגו שעל הראש שלה, היא מוצאת פרח.</p>
+    <div class="cols">
+      <div>
+        <h3>🧠 האלגוריתם</h3>
+        <ol class="algo">
+          <li>בהפעלה: מציגים <span class="kw">פרפר</span> (הכנפיים של הדבורה).</li>
+          <li><span class="kw">כאשר</span> מטים שמאלה: מציגים <span class="kw">חץ שמאלה</span> ומזמזמים.</li>
+          <li><span class="kw">כאשר</span> מטים ימינה: מציגים <span class="kw">חץ ימינה</span> ומזמזמים.</li>
+          <li><span class="kw">כאשר</span> נוגעים בלוגו: מציגים <span class="kw">פרח</span>.</li>
+        </ol>
+        <h3>📍 איפה שמים את המיקרוביט</h3>
+        <p class="place">הכרטיס נכנס לחלון שבגוף של הדבורה, כשהלוגו הזהב כלפי מעלה: הוא הראש שלה, ונוגעים בו כדי למצוא פרח. את הסוללות מדביקים מאחור, כך שאפשר להחזיק את הדבורה ביד ולהטות אותה.</p>
+      </div>
+      <div>
+        <h3>🧩 הקוד בבלוקים</h3>
+        <div class="code">
+          <div class="stack">
+            <div class="b basic hat">בהפעלה</div>
+            <div class="body basic-c"><div class="b basic">הצג סמל <span class="val">🦋 פרפר</span></div></div>
+            <div class="end basic"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר <span class="val">הטיה שמאלה</span></div>
+            <div class="body input-c">
+              <div class="b basic">הצג חץ <span class="val">⬅ מערב</span></div>
+              <div class="b music">נגן צליל <span class="val">A4</span> למשך <span class="val">1/16</span> פעימה</div>
+            </div>
+            <div class="end input"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר <span class="val">הטיה ימינה</span></div>
+            <div class="body input-c">
+              <div class="b basic">הצג חץ <span class="val">➡ מזרח</span></div>
+              <div class="b music">נגן צליל <span class="val">B4</span> למשך <span class="val">1/16</span> פעימה</div>
+            </div>
+            <div class="end input"></div>
+          </div>
+          <div class="stack">
+            <div class="b input hat">כאשר הלוגו <span class="val">נלחץ</span></div>
+            <div class="body input-c"><div class="b basic">הצג נורות <span class="leds"><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></span></div></div>
+            <div class="end input"></div>
+          </div>
+        </div>
+        <details class="js"><summary>💻 הקוד ב-JavaScript (להדבקה ב-MakeCode)</summary><pre id="code-bee">input.onGesture(Gesture.TiltLeft, function () {
+    basic.showArrow(ArrowNames.West)
+    music.playTone(440, music.beat(BeatFraction.Sixteenth))
+})
+input.onGesture(Gesture.TiltRight, function () {
+    basic.showArrow(ArrowNames.East)
+    music.playTone(494, music.beat(BeatFraction.Sixteenth))
+})
+input.onLogoEvent(TouchButtonEvent.Pressed, function () {
+    basic.showLeds(`
+        . # . # .
+        # # # # #
+        . # # # .
+        # # # # #
+        . # . # .
+        `)
+})
+basic.showIcon(IconNames.Butterfly)</pre><button class="btn alt copy" onclick="copyCode('code-bee', this)">📋 העתקת הקוד</button></details>
+      </div>
+    </div>
+    <p class="hint">💡 בודקים: מטים את הדבורה לצדדים ונוגעים בלוגו. בסימולטור מזיזים את הכרטיס עם העכבר ולוחצים על הלוגו.</p>
+    <div class="no-print"><button class="btn" onclick="printOne('tpl-bee')">🖨️ הדפסת התבנית של הדבורה</button></div>
+  </section>
+
+  <section class="think">
+    <h2>🤔 חושבים כמו מתכנתים</h2>
+    <ol>
+      <li>מה ההבדל בין <b>לעולמים</b> (הינשוף) לבין <b>כאשר…</b> (הכלב)? מתי כל אחד מהם מתאים?</li>
+      <li>למה הינשוף צריך <b>אם… אחרת</b>, והכלב לא?</li>
+      <li>הצפרדע זוכרת כמה פעמים קפצה. איזה בלוק עוזר לה לזכור?</li>
+      <li>איזה חיישן יש בגוף שלכם שדומה לחיישן של החיה שבניתם?</li>
+    </ol>
+  </section>
+
+  <section class="challenge">
+    <h2>🚀 אתגרים למתקדמים</h2>
+    <ul>
+      <li><b>ינשוף:</b> הינשוף קורא "הו־הו" רק פעם אחת כשמחשיך, ולא בכל שנייה. רמז: משתנה <span class="kw">ער</span>.</li>
+      <li><b>כלב:</b> אם לוחצים על A שלוש פעמים, הכלב מכשכש בזנב עם אנימציה.</li>
+      <li><b>צפרדע:</b> אחרי 10 קפיצות הצפרדע חוגגת עם מנגינה.</li>
+      <li><b>דבורה:</b> הדבורה מראה כמה פרחים מצאה, כמו הקפיצות של הצפרדע.</li>
+      <li><b>חיה משלכם:</b> המציאו חיה חדשה, כתבו לה אלגוריתם וציירו לה תבנית.</li>
+    </ul>
+  </section>
+
+  <section class="teacher">
+    <h2>👩‍🏫 למורה</h2>
+    <ul>
+      <li>אפשר לחלק את הכיתה לקבוצות, כל קבוצה בונה חיה אחרת, ובסוף עורכים "גן חיות חכם".</li>
+      <li><b>הדבקת הקוד:</b> ב-MakeCode פותחים פרויקט חדש, עוברים ללשונית JavaScript, מדביקים את הקוד וחוזרים ללשונית הבלוקים. השמות של הבלוקים בעורך עשויים להיות מעט שונים מהציור כאן.</li>
+      <li><b>הדפסה:</b> מדפיסים את התבנית בגודל אמיתי (100%, בלי "התאמה לדף"), כדי שהחלון יתאים בדיוק למיקרוביט.</li>
+      <li>אין מספיק כרטיסים? כל החיות עובדות גם בסימולטור של MakeCode, והחיה עצמה יכולה להיות מעטפת לכרטיס משותף.</li>
+    </ul>
+  </section>
+
+  <!-- ============ PRINTABLE TEMPLATES (true size: the window is 52×42 mm, the micro:bit's size) ============ -->
+  <section class="tpl-page" id="tpl-owl">
+    <h2>✂️ תבנית: ינשוף הלילה 🦉</h2>
+    <p class="hint">מדביקים על קרטון, גוזרים לאורך הקו החיצוני וחותכים את החלון המקווקו. מקפלים את הלשונית למטה כדי שהינשוף יעמוד.</p>
+    <div class="tpl-wrap">
+      <svg class="tpl" viewBox="0 0 180 236" width="180mm" height="236mm" xmlns="http://www.w3.org/2000/svg" aria-label="תבנית ינשוף להדפסה">
+        <g fill="none" stroke="#1f4a3d" stroke-width="0.8" stroke-linejoin="round">
+          <!-- ear tufts and body -->
+          <path d="M45 52 L52 20 L70 42 Q90 34 110 42 L128 20 L135 52 Q160 85 152 140 Q148 190 90 196 Q32 190 28 140 Q20 85 45 52 Z" fill="#efe3ff"/>
+          <!-- face disc -->
+          <ellipse cx="90" cy="70" rx="44" ry="26" fill="#fff"/>
+          <circle cx="70" cy="70" r="13"/><circle cx="110" cy="70" r="13"/>
+          <circle cx="70" cy="70" r="5" fill="#1f4a3d"/><circle cx="110" cy="70" r="5" fill="#1f4a3d"/>
+          <path d="M84 82 L90 92 L96 82 Z" fill="#ffd84d"/>
+          <!-- wings -->
+          <path d="M30 110 Q18 150 40 178"/><path d="M150 110 Q162 150 140 178"/>
+          <!-- feathers -->
+          <path d="M60 178 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0"/>
+          <!-- feet -->
+          <path d="M70 196 l-4 8 M74 196 v9 M78 196 l4 8 M102 196 l-4 8 M106 196 v9 M110 196 l4 8"/>
+          <!-- stand tab -->
+          <rect x="55" y="205" width="70" height="26" rx="3" fill="#f7f7f7"/>
+        </g>
+        <line x1="55" y1="205" x2="125" y2="205" stroke="#1f4a3d" stroke-width="0.6" stroke-dasharray="1 1.6"/>
+        <text x="90" y="221" font-size="5.5" text-anchor="middle" fill="#4d7468">לשונית לעמידה · מקפלים לאחור</text>
+        <!-- micro:bit window 52 x 42 mm -->
+        <rect x="64" y="110" width="52" height="42" rx="3" fill="#fff" stroke="#e5253a" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="90" y="129" font-size="5.5" text-anchor="middle" fill="#e5253a" font-weight="700">✂ חותכים כאן</text>
+        <text x="90" y="137" font-size="3.6" text-anchor="middle" fill="#e5253a">חלון למיקרוביט · 52×42 מ״מ</text>
+        <text x="90" y="146" font-size="3.4" text-anchor="middle" fill="#4d7468">הנורות = העיניים · לא לכסות!</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="tpl-page" id="tpl-dog">
+    <h2>✂️ תבנית: הכלב הנאמן 🐶</h2>
+    <p class="hint">מדביקים על קרטון, גוזרים לאורך הקו החיצוני וחותכים את החלון המקווקו. בצדי החלון משאירים מקום לכפתורים A ו-B.</p>
+    <div class="tpl-wrap">
+      <svg class="tpl" viewBox="0 0 180 236" width="180mm" height="236mm" xmlns="http://www.w3.org/2000/svg" aria-label="תבנית כלב להדפסה">
+        <g fill="none" stroke="#1f4a3d" stroke-width="0.8" stroke-linejoin="round">
+          <!-- floppy ears -->
+          <path d="M42 40 Q14 44 16 98 Q18 122 34 118 Q40 80 52 56 Z" fill="#c98b5a"/>
+          <path d="M138 40 Q166 44 164 98 Q162 122 146 118 Q140 80 128 56 Z" fill="#c98b5a"/>
+          <!-- head -->
+          <path d="M40 60 Q42 20 90 18 Q138 20 140 60 L142 150 Q140 190 90 194 Q40 190 38 150 Z" fill="#ffe7cc"/>
+          <!-- eyes, eyebrow spot -->
+          <circle cx="68" cy="58" r="5" fill="#1f4a3d"/><circle cx="112" cy="58" r="5" fill="#1f4a3d"/>
+          <path d="M100 46 q12 -8 22 2" />
+          <!-- nose and mouth (above the window) -->
+          <ellipse cx="90" cy="82" rx="10" ry="7" fill="#1f4a3d"/>
+          <path d="M90 89 v6 M90 95 q-8 6 -14 0 M90 95 q8 6 14 0"/>
+          <!-- collar -->
+          <path d="M44 176 Q90 192 136 176" stroke-width="3" stroke="#e5253a"/>
+          <circle cx="90" cy="190" r="6" fill="#ffd84d"/>
+          <!-- stand tab -->
+          <rect x="55" y="205" width="70" height="26" rx="3" fill="#f7f7f7"/>
+        </g>
+        <line x1="55" y1="205" x2="125" y2="205" stroke="#1f4a3d" stroke-width="0.6" stroke-dasharray="1 1.6"/>
+        <text x="90" y="221" font-size="5.5" text-anchor="middle" fill="#4d7468">לשונית לעמידה · מקפלים לאחור</text>
+        <rect x="64" y="112" width="52" height="42" rx="3" fill="#fff" stroke="#e5253a" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="90" y="131" font-size="5.5" text-anchor="middle" fill="#e5253a" font-weight="700">✂ חותכים כאן</text>
+        <text x="90" y="139" font-size="3.6" text-anchor="middle" fill="#e5253a">חלון למיקרוביט · 52×42 מ״מ</text>
+        <text x="90" y="148" font-size="3.4" text-anchor="middle" fill="#4d7468">A ו-B נשארים חשופים</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="tpl-page" id="tpl-frog">
+    <h2>✂️ תבנית: הצפרדע המקפצת 🐸</h2>
+    <p class="hint">מדביקים על קרטון, גוזרים לאורך הקו החיצוני וחותכים את החלון המקווקו. החלק העליון של החלון פונה לראש: שם נמצא המיקרופון.</p>
+    <div class="tpl-wrap">
+      <svg class="tpl" viewBox="0 0 180 236" width="180mm" height="236mm" xmlns="http://www.w3.org/2000/svg" aria-label="תבנית צפרדע להדפסה">
+        <g fill="none" stroke="#1f4a3d" stroke-width="0.8" stroke-linejoin="round">
+          <!-- back legs -->
+          <path d="M34 150 Q6 170 20 196 L52 196 Q40 180 50 166 Z" fill="#9fd88a"/>
+          <path d="M146 150 Q174 170 160 196 L128 196 Q140 180 130 166 Z" fill="#9fd88a"/>
+          <!-- body and head -->
+          <path d="M40 70 Q36 40 58 34 Q70 30 76 44 Q90 40 104 44 Q110 30 122 34 Q144 40 140 70 Q160 110 148 160 Q140 196 90 198 Q40 196 32 160 Q20 110 40 70 Z" fill="#dcf5d6"/>
+          <!-- eyes on top -->
+          <circle cx="62" cy="46" r="9" fill="#fff"/><circle cx="118" cy="46" r="9" fill="#fff"/>
+          <circle cx="62" cy="47" r="4" fill="#1f4a3d"/><circle cx="118" cy="47" r="4" fill="#1f4a3d"/>
+          <!-- smile -->
+          <path d="M60 80 Q90 98 120 80"/>
+          <circle cx="54" cy="84" r="4" fill="#ffb3b3" stroke="none"/><circle cx="126" cy="84" r="4" fill="#ffb3b3" stroke="none"/>
+          <!-- front feet -->
+          <path d="M66 196 l-6 6 M66 196 v8 M66 196 l6 6 M114 196 l-6 6 M114 196 v8 M114 196 l6 6"/>
+          <!-- stand tab -->
+          <rect x="55" y="207" width="70" height="26" rx="3" fill="#f7f7f7"/>
+        </g>
+        <line x1="55" y1="207" x2="125" y2="207" stroke="#1f4a3d" stroke-width="0.6" stroke-dasharray="1 1.6"/>
+        <text x="90" y="223" font-size="5.5" text-anchor="middle" fill="#4d7468">לשונית לעמידה · מקפלים לאחור</text>
+        <rect x="64" y="112" width="52" height="42" rx="3" fill="#fff" stroke="#e5253a" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="90" y="121" font-size="3.4" text-anchor="middle" fill="#4d7468">▲ הלוגו והמיקרופון למעלה</text>
+        <text x="90" y="133" font-size="5.5" text-anchor="middle" fill="#e5253a" font-weight="700">✂ חותכים כאן</text>
+        <text x="90" y="141" font-size="3.6" text-anchor="middle" fill="#e5253a">חלון למיקרוביט · 52×42 מ״מ</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="tpl-page" id="tpl-bee">
+    <h2>✂️ תבנית: הדבורה המזמזמת 🐝</h2>
+    <p class="hint">מדביקים על קרטון, גוזרים לאורך הקו החיצוני וחותכים את החלון המקווקו. אפשר להדביק מקל ארטיק מאחור ולהחזיק את הדבורה ביד.</p>
+    <div class="tpl-wrap">
+      <svg class="tpl" viewBox="0 0 180 236" width="180mm" height="236mm" xmlns="http://www.w3.org/2000/svg" aria-label="תבנית דבורה להדפסה">
+        <g fill="none" stroke="#1f4a3d" stroke-width="0.8" stroke-linejoin="round">
+          <!-- wings -->
+          <ellipse cx="44" cy="92" rx="30" ry="22" transform="rotate(-25 44 92)" fill="#e6f6ff"/>
+          <ellipse cx="136" cy="92" rx="30" ry="22" transform="rotate(25 136 92)" fill="#e6f6ff"/>
+          <!-- antennae -->
+          <path d="M78 42 Q70 20 60 16"/><circle cx="59" cy="15" r="3" fill="#1f4a3d"/>
+          <path d="M102 42 Q110 20 120 16"/><circle cx="121" cy="15" r="3" fill="#1f4a3d"/>
+          <!-- head -->
+          <circle cx="90" cy="56" r="20" fill="#ffd84d"/>
+          <circle cx="82" cy="54" r="3" fill="#1f4a3d"/><circle cx="98" cy="54" r="3" fill="#1f4a3d"/>
+          <path d="M83 63 Q90 69 97 63"/>
+          <!-- body -->
+          <ellipse cx="90" cy="140" rx="48" ry="64" fill="#ffd84d"/>
+          <path d="M46 112 Q90 124 134 112" stroke-width="5" stroke="#3b3b3b"/>
+          <path d="M44 168 Q90 180 136 168" stroke-width="5" stroke="#3b3b3b"/>
+          <path d="M54 190 Q90 200 126 190" stroke-width="5" stroke="#3b3b3b"/>
+          <!-- stinger -->
+          <path d="M84 203 L90 214 L96 203" fill="#3b3b3b"/>
+        </g>
+        <rect x="64" y="122" width="52" height="42" rx="3" fill="#fff" stroke="#e5253a" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="90" y="131" font-size="3.4" text-anchor="middle" fill="#4d7468">▲ הלוגו למעלה · נוגעים בו</text>
+        <text x="90" y="143" font-size="5.5" text-anchor="middle" fill="#e5253a" font-weight="700">✂ חותכים כאן</text>
+        <text x="90" y="151" font-size="3.6" text-anchor="middle" fill="#e5253a">חלון למיקרוביט · 52×42 מ״מ</text>
+        <text x="90" y="232" font-size="5" text-anchor="middle" fill="#4d7468">מאחור: מקל ארטיק + מארז הסוללות</text>
+      </svg>
+    </div>
+  </section>
+
+  <footer>חיות חכמות עם מיקרוביט · שבוע קודרום<br>יוצר הפעילות: אשר נחמני</footer>
+</div>
+
+<script>
+  // Print everything, or only one animal's template
+  function printAll() {
+    document.body.classList.remove('print-one')
+    document.querySelectorAll('.target').forEach((el) => el.classList.remove('target'))
+    print()
+  }
+  function printOne(id) {
+    document.querySelectorAll('.target').forEach((el) => el.classList.remove('target'))
+    document.getElementById(id).classList.add('target')
+    document.body.classList.add('print-one')
+    print()
+  }
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-one')
+    document.querySelectorAll('.target').forEach((el) => el.classList.remove('target'))
+  })
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).textContent
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent
+      btn.textContent = '✅ הועתק'
+      setTimeout(() => (btn.textContent = old), 1500)
+    })
+  }
+</script>
+</body>
+</html>

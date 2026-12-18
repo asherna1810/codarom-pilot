@@ -1,0 +1,81 @@
+/* Shared look of the two "סוכן שדה" guides (teacher + student). Printable. */
+:root {
+  --ink: #2f4a1f;
+  --ink-soft: #5b7346;
+  --panel: #fffdf6;
+  --font: 'Rubik', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #fff1b3 0, transparent 38%),
+    radial-gradient(circle at 88% 20%, #d4f5dc 0, transparent 42%),
+    radial-gradient(circle at 25% 95%, #ffe2c4 0, transparent 45%),
+    #f6f3e6;
+}
+.wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 40px; }
+.bar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bar a, .print {
+  padding: 7px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #ffe08a;
+  color: var(--ink); font: 800 14px var(--font); cursor: pointer; text-decoration: none;
+  box-shadow: 3px 3px 0 rgba(47,74,31,.3);
+}
+.bar a { background: #d4f5dc; }
+
+.logos {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 28px;
+  margin-top: 12px; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 10px; background: #fff;
+}
+.logos img { height: 52px; width: auto; object-fit: contain; }
+.logos .codarom { height: 64px; }
+
+.hero {
+  margin-top: 14px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; color: #fff;
+  background: linear-gradient(160deg, #1f3d14, #3f6b23 55%, #6f9c2e);
+  box-shadow: 5px 5px 0 rgba(47,74,31,.3);
+}
+.hero img { display: block; width: 100%; height: 190px; object-fit: cover; }
+.hero .text { padding: 16px 22px 18px; }
+.kicker { margin: 0; font-weight: 700; opacity: .9; font-size: 14px; }
+h1 { margin: 6px 0 4px; font-size: clamp(28px, 5.5vw, 42px); line-height: 1.15; }
+.hero .sub { margin: 0; font-weight: 600; line-height: 1.55; max-width: 680px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pills span { padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); font-weight: 700; font-size: 13px; }
+.pills .warn { background: #ff7a45; border-color: #fff; }
+
+section {
+  margin-top: 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel);
+  box-shadow: 4px 4px 0 rgba(47,74,31,.2); break-inside: avoid;
+}
+h2 { margin: 0 0 10px; font-size: 21px; }
+h3 { margin: 12px 0 6px; font-size: 17px; }
+p { line-height: 1.6; margin: 6px 0; }
+ul, ol { margin: 4px 0; padding-inline-start: 22px; line-height: 1.7; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.card { padding: 10px 12px; border-radius: 10px; background: #fff; border: 2px solid rgba(47,74,31,.2); }
+.card h3 { margin-top: 0; }
+.tag { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #3f6b23; color: #fff; font-weight: 800; font-size: 13px; }
+.area-1 { background: #fff4e0; }
+.area-2 { background: #eaf6ff; }
+.area-3 { background: #fffbd6; }
+.ai { background: #eef0ff; }
+.note { background: #ffeee6; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+th, td { padding: 7px 9px; border: 2px solid rgba(47,74,31,.2); text-align: start; vertical-align: top; line-height: 1.5; }
+th { background: #e4f2d4; }
+.key { display: inline-block; min-width: 26px; padding: 0 7px; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 6px; background: #fff; font-weight: 800; text-align: center; direction: ltr; unicode-bidi: isolate; }
+.check { list-style: none; padding: 0; display: grid; gap: 6px; font-weight: 600; }
+.check li::before { content: '☐ '; font-size: 18px; }
+.write { display: block; margin-top: 6px; border-bottom: 2px dashed rgba(47,74,31,.35); height: 30px; }
+footer { margin-top: 18px; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .wrap { padding: 0; max-width: none; }
+  section, .hero { box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
