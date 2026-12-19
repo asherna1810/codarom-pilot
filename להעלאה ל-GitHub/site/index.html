@@ -7,10 +7,108 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&family=Rubik:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-DQzch83K.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CDZH_0E7.css">
+    <link rel="preload" as="image" href="/brand/codarom-logo.webp" />
+    <!-- Loading screen: plain CSS in the page itself, so it shows at once, before any script or stylesheet arrives.
+         main.tsx fades #splash out when the app is ready; the world uses the same look (ui/LoadingScreen.tsx). -->
+    <style>
+      html, body { margin: 0; background: #ffe2ee; }
+      .splash {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-items: center; align-content: center; gap: 18px;
+        padding: 16px; box-sizing: border-box; overflow: hidden;
+        background:
+          radial-gradient(circle at 20% 20%, #ffd6ea 0, transparent 45%),
+          radial-gradient(circle at 80% 30%, #d9ccff 0, transparent 45%),
+          radial-gradient(circle at 50% 90%, #c9f3dc 0, transparent 50%),
+          linear-gradient(180deg, #b9c6ff 0%, #ffe2ee 70%);
+        color: #4a3a85; text-align: center;
+        font-family: 'Rubik', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 0.45s ease, visibility 0.45s;
+      }
+      .splash.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+      .splash__cubes { position: absolute; inset: 0; pointer-events: none; }
+      .splash__cube {
+        position: absolute; bottom: -60px; aspect-ratio: 1;
+        border: 3px solid rgba(74, 58, 133, 0.35);
+        box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.08), inset 5px 5px 0 rgba(255, 255, 255, 0.5);
+        animation: splash-rise linear infinite;
+      }
+      @keyframes splash-rise { to { transform: translateY(-115vh) rotate(200deg); } }
+      .splash__partners {
+        position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1;
+        display: flex; align-items: center; gap: 16px; padding: 6px 14px;
+        border: 3px solid #4a3a85; border-radius: 10px; background: #fff;
+        box-shadow: 3px 3px 0 rgba(74, 58, 133, 0.3);
+      }
+      .splash__partners img { display: block; height: 42px; width: auto; }
+      @media (max-width: 480px) { .splash__partners img { height: 32px; } .splash__partners { gap: 10px; padding: 4px 10px; } }
+      .splash__logo {
+        position: relative; width: min(300px, 62vw); height: auto; max-height: 46vh; object-fit: contain;
+        filter: drop-shadow(0 8px 0 rgba(74, 58, 133, 0.18));
+        animation: splash-float 2.6s ease-in-out infinite;
+      }
+      @keyframes splash-float { 50% { transform: translateY(-8px); } }
+      .splash__title {
+        position: relative; margin: 0;
+        font-size: clamp(30px, 8vw, 46px); font-weight: 800; line-height: 1.1;
+        text-shadow: 3px 3px 0 #fff;
+      }
+      .splash__title b { color: #e5559c; }
+      .splash__bar {
+        position: relative; width: min(280px, 70vw); height: 18px; box-sizing: border-box;
+        border: 3px solid #4a3a85; border-radius: 4px; background: #fffaff; overflow: hidden;
+        box-shadow: 4px 4px 0 rgba(74, 58, 133, 0.3);
+      }
+      .splash__bar span {
+        position: absolute; inset: 0; width: 40%;
+        background: repeating-linear-gradient(90deg, #ff9ccf 0 14px, #b9a2f5 14px 28px, #7ee0ff 28px 42px, #9cf5c4 42px 56px);
+        animation: splash-load 1.3s steps(8) infinite;
+      }
+      @keyframes splash-load { from { left: -40%; } to { left: 100%; } }
+      .splash__text { position: relative; margin: 0; font-size: 17px; font-weight: 700; }
+      @media (prefers-reduced-motion: reduce) {
+        .splash__cube, .splash__logo { animation: none; }
+        .splash__bar span { animation-duration: 3s; }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-V3pyMeV6.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BxzY4AOa.css">
   </head>
   <body>
+    <div id="splash" class="splash" dir="rtl" lang="he" role="status" aria-live="polite">
+      <div class="splash__cubes" aria-hidden="true">
+        <span class="splash__cube" style="left:8%;width:34px;background:#ffc2dc;animation-duration:9s"></span>
+        <span class="splash__cube" style="left:24%;width:22px;background:#c4a8ff;animation-duration:7s;animation-delay:-3s"></span>
+        <span class="splash__cube" style="left:46%;width:28px;background:#9cf5c4;animation-duration:10s;animation-delay:-6s"></span>
+        <span class="splash__cube" style="left:68%;width:38px;background:#ffe08a;animation-duration:8s;animation-delay:-2s"></span>
+        <span class="splash__cube" style="left:86%;width:24px;background:#ffc2dc;animation-duration:11s;animation-delay:-5s"></span>
+      </div>
+      <div class="splash__partners" dir="rtl">
+        <img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום" />
+        <img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום" />
+      </div>
+      <img class="splash__logo" src="/brand/codarom-logo.webp" alt="" />
+      <h1 class="splash__title" id="splash-title">עולם <b>קודרום</b></h1>
+      <div class="splash__bar" aria-hidden="true"><span></span></div>
+      <p class="splash__text" id="splash-text">טוענים את העולם…</p>
+    </div>
+    <script>
+      // The language chosen last time (saved by the app), so the loading screen speaks it too
+      (function () {
+        var T = {
+          ar: ['عالم <b>كودروم</b>', 'نحمّل العالم…', 'rtl'],
+          en: ['<b>Codarom</b> World', 'Loading the world…', 'ltr'],
+        }
+        try {
+          var t = T[localStorage.getItem('coderoom.language')]
+          if (!t) return
+          document.getElementById('splash-title').innerHTML = t[0]
+          document.getElementById('splash-text').textContent = t[1]
+          document.getElementById('splash').dir = t[2]
+          document.getElementById('splash').lang = localStorage.getItem('coderoom.language')
+        } catch (e) {}
+      })()
+    </script>
     <div id="root"></div>
   </body>
 </html>
