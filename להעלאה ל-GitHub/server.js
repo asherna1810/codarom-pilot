@@ -17,6 +17,7 @@ const { Server } = require('socket.io')
 const path = require('path')
 const { createAuth } = require('./auth')
 const { createWall } = require('./wall')
+const { createGames } = require('./games')
 
 // The packaged pilot puts the built site in server/site and runs everything from this one server.
 const SITE_DIR = path.join(__dirname, 'site')
@@ -93,6 +94,14 @@ const wall = createWall({
   drive: { url: process.env.WALL_DRIVE_URL, secret: process.env.WALL_DRIVE_SECRET },
 })
 app.use(wall.router)
+
+// Games that students and teachers built, shared as links in the Kidodrom door (server/data/games)
+const games = createGames({
+  auth,
+  dataDir: process.env.GAMES_DIR || path.join(__dirname, 'data', 'games'),
+  moderators: (process.env.WALL_MODERATORS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+})
+app.use(games.router)
 
 // Standalone (packaged) mode: this server also serves the game itself, on the same address.
 if (STANDALONE) {
