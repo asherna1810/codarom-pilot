@@ -18,6 +18,8 @@ const path = require('path')
 const { createAuth } = require('./auth')
 const { createWall } = require('./wall')
 const { createGames } = require('./games')
+const { createDrive } = require('./wallDrive')
+const { createBackup } = require('./backup')
 
 // The packaged pilot puts the built site in server/site and runs everything from this one server.
 const SITE_DIR = path.join(__dirname, 'site')
@@ -84,6 +86,15 @@ const app = express()
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }))
 app.use(auth.router)
 
+// A copy of the wall's posts and the shared games in Google Drive, so a new publish doesn't wipe them.
+// Only where DATA_BACKUP=drive (the hosted server); see backup.js.
+const backupDrive =
+  process.env.DATA_BACKUP === 'drive' && process.env.WALL_DRIVE_URL && process.env.WALL_DRIVE_SECRET
+    ? createDrive({ url: process.env.WALL_DRIVE_URL, secret: process.env.WALL_DRIVE_SECRET })
+    : null
+const backupPrefix = (process.env.DATA_BACKUP_PREFIX || '').toLowerCase().replace(/[^a-z0-9-]/g, '')
+console.log(backupDrive ? '[backup] posts and games are backed up to Google Drive' : '[backup] off (no DATA_BACKUP=drive)')
+
 // The district sharing wall: posts on this server (server/data/wall), pictures in Google Drive or on this disk.
 const wall = createWall({
   auth,
@@ -92,6 +103,7 @@ const wall = createWall({
   moderators: (process.env.WALL_MODERATORS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   // Pictures in the district's Google Drive folder (server/drive-apps-script.gs); empty = this disk
   drive: { url: process.env.WALL_DRIVE_URL, secret: process.env.WALL_DRIVE_SECRET },
+  backup: createBackup(backupDrive, `${backupPrefix}codarom-wall-posts.json`),
 })
 app.use(wall.router)
 
@@ -100,8 +112,21 @@ const games = createGames({
   auth,
   dataDir: process.env.GAMES_DIR || path.join(__dirname, 'data', 'games'),
   moderators: (process.env.WALL_MODERATORS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  backup: createBackup(backupDrive, `${backupPrefix}codarom-games.json`),
 })
 app.use(games.router)
+
+// Before the host stops this server (a new publish), save the last changes to Drive.
+let stopping = false
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, async () => {
+    if (stopping) return
+    stopping = true
+    console.log(`[backup] ${signal}: saving the last changes before stopping`)
+    await Promise.race([Promise.all([wall.flush(), games.flush()]), new Promise((r) => setTimeout(r, 20000))])
+    process.exit(0)
+  })
+}
 
 // Standalone (packaged) mode: this server also serves the game itself, on the same address.
 if (STANDALONE) {

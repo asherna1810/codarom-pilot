@@ -1,5 +1,5 @@
 /**
- * Codarom – sharing wall pictures in Google Drive.
+ * Codarom – sharing wall pictures in Google Drive, and a backup of the wall's posts and the shared games.
  *
  * This script runs under the Google account that owns the Drive folder. The Codarom server sends it
  * the pictures of the "שיתוף עשייה מחוזית – שבוע קודרום" wall; the script saves them (and the files attached to posts) in the folder,
@@ -50,6 +50,21 @@ function doPost(e) {
       return reply({ id: file.getId() })
     }
 
+    // The wall's posts and the shared games, kept as JSON files in a "codarom-data" sub-folder, so they
+    // survive when the server is rebuilt (each publish on Render starts with an empty disk).
+    if (req.action === 'putData' || req.action === 'getData') {
+      var name = String(req.name || '')
+      if (!/^[a-z0-9-]{1,60}\.json$/.test(name)) return reply({ error: 'bad name' })
+      var data = dataFolder(folder)
+      var found = data.getFilesByName(name)
+      var existing = found.hasNext() ? found.next() : null
+      if (req.action === 'getData') return reply({ json: existing ? existing.getBlob().getDataAsString('UTF-8') : null })
+      if (typeof req.json !== 'string' || req.json.length > 20 * 1024 * 1024) return reply({ error: 'bad data' })
+      if (existing) existing.setContent(req.json)
+      else data.createFile(name, req.json, 'application/json')
+      return reply({ ok: true })
+    }
+
     if (req.action === 'get' || req.action === 'trash') {
       var f = DriveApp.getFileById(req.id)
       if (!inFolder(f, folder.getId())) return reply({ error: 'not in the wall folder' })
@@ -65,6 +80,11 @@ function doPost(e) {
   } catch (err) {
     return reply({ error: String(err && err.message ? err.message : err) })
   }
+}
+
+function dataFolder(folder) {
+  var it = folder.getFoldersByName('codarom-data')
+  return it.hasNext() ? it.next() : folder.createFolder('codarom-data')
 }
 
 function inFolder(file, folderId) {

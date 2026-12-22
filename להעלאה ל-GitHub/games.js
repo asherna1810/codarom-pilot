@@ -70,7 +70,7 @@ function readUrl(raw) {
 
 const hash = (token) => crypto.createHash('sha256').update(token).digest('hex')
 
-function createGames({ auth, dataDir, moderators }) {
+function createGames({ auth, dataDir, moderators, backup }) {
   fs.mkdirSync(dataDir, { recursive: true })
   const gamesFile = path.join(dataDir, 'games.json')
   /** @type {{id:string,name:string,school:string,title:string,url:string,plays:number,createdAt:number,tokenHash:string,authorEmail?:string}[]} */
@@ -81,6 +81,15 @@ function createGames({ auth, dataDir, moderators }) {
     /* first run: no games yet */
   }
 
+  // After a new publish the disk is empty: take the games back from the copy in Google Drive (backup.js)
+  const loaded = (async () => {
+    const saved = await backup.load()
+    if (!Array.isArray(saved)) return
+    games = saved.filter((g) => g && typeof g.id === 'string' && typeof g.url === 'string' && typeof g.title === 'string')
+    await fs.promises.writeFile(gamesFile, JSON.stringify(games)).catch(() => {})
+    console.log(`[games] restored ${games.length} games from the Google Drive backup`)
+  })()
+
   let saving = Promise.resolve()
   const save = () => {
     saving = saving
@@ -88,6 +97,7 @@ function createGames({ auth, dataDir, moderators }) {
         const tmp = `${gamesFile}.tmp`
         await fs.promises.writeFile(tmp, JSON.stringify(games))
         await fs.promises.rename(tmp, gamesFile)
+        backup.schedule(JSON.stringify(games))
       })
       .catch((err) => console.error('[games] save failed:', err.message))
     return saving
@@ -117,6 +127,7 @@ function createGames({ auth, dataDir, moderators }) {
   const publicGame = ({ tokenHash, authorEmail, ...g }) => g
 
   const router = express.Router()
+  router.use('/games', (_req, _res, next) => loaded.then(() => next(), next))
   router.use('/games', express.json({ limit: '8kb' }))
 
   router.get('/games', (_req, res) => {
@@ -173,7 +184,7 @@ function createGames({ auth, dataDir, moderators }) {
     res.json({ plays: game.plays })
   })
 
-  return { router, stats: () => ({ games: games.length }) }
+  return { router, flush: () => backup.flush(), stats: () => ({ games: games.length }) }
 }
 
 module.exports = { createGames, ALLOWED_HOSTS }

@@ -117,7 +117,7 @@ function readLinks(list) {
 
 const hash = (token) => crypto.createHash('sha256').update(token).digest('hex')
 
-function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig }) {
+function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig, backup }) {
   const drive = driveConfig && driveConfig.url && driveConfig.secret ? createDrive(driveConfig) : null
   if (drive) {
     drive
@@ -141,6 +141,16 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig 
   }
   let usedBytes = posts.reduce((sum, p) => sum + (p.bytes || 0), 0)
 
+  // After a new publish the disk is empty: take the posts back from the copy in Google Drive (backup.js)
+  const loaded = (async () => {
+    const saved = await backup.load()
+    if (!Array.isArray(saved)) return
+    posts = saved.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.images))
+    usedBytes = posts.reduce((sum, p) => sum + (p.bytes || 0), 0)
+    await fs.promises.writeFile(postsFile, JSON.stringify(posts)).catch(() => {})
+    console.log(`[wall] restored ${posts.length} posts from the Google Drive backup`)
+  })()
+
   // Writes go one after another; each writes a temp file and renames it, so a crash never leaves half a file.
   let saving = Promise.resolve()
   const save = () => {
@@ -148,6 +158,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig 
       const tmp = `${postsFile}.tmp`
       await fs.promises.writeFile(tmp, JSON.stringify(posts))
       await fs.promises.rename(tmp, postsFile)
+      backup.schedule(JSON.stringify(posts))
     }).catch((err) => console.error('[wall] save failed:', err.message))
     return saving
   }
@@ -287,6 +298,8 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig 
   }
 
   const router = express.Router()
+  // Nothing is answered before the posts are back from the backup
+  router.use('/wall', (_req, _res, next) => loaded.then(() => next(), next))
 
   // Pictures in Drive are shown through this server, so the folder itself is never exposed.
   router.get('/wall/images/:file', async (req, res, next) => {
@@ -501,6 +514,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig 
 
   return {
     router,
+    flush: () => backup.flush(),
     stats: () => ({ posts: posts.length, megabytes: +(usedBytes / 1048576).toFixed(1), pictures: drive ? 'google-drive' : 'disk' }),
   }
 }

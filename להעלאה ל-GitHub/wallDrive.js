@@ -67,6 +67,14 @@ function createDrive({ url, secret }) {
       remember(id, entry)
       return entry
     },
+    /** Saves a JSON backup file (posts, games) in the folder's "codarom-data" sub-folder, replacing the old one. */
+    async putData(name, json) {
+      await call({ action: 'putData', name, json })
+    },
+    /** The JSON backup file's text, or null if there is none yet. */
+    async getData(name) {
+      return (await call({ action: 'getData', name })).json
+    },
     /** Moves the picture to the Drive trash (it can still be restored there for 30 days). */
     async trash(id) {
       const hit = cache.get(id)
