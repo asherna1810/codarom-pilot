@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>תופסים חייזרים – מערך שיעור · קודרום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* Lesson plan built from Hedva Nadav's teacher instructions ("07 הוראות למורה"). Four A4 sheets; PDF: aliens/lesson-plan.pdf */
+  :root { --ink:#4a3a85; --deep:#2a1f5e; --soft:#7a6aae; --panel:#fffaff; --gold:#ffd84d; --pink:#f29ac6; }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; font:600 11.5pt/1.5 Rubik,system-ui,sans-serif; color:var(--ink); background:#cfc4ec; }
+  h1,h2,h3,p,ul,ol { margin:0; padding:0; } ul,ol { list-style:none; }
+  .bar { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:14px; }
+  .btn { padding:9px 18px; border:3px solid var(--ink); border-radius:6px; background:var(--gold); color:var(--deep); font:800 15px Rubik,sans-serif; text-decoration:none; cursor:pointer; box-shadow:3px 3px 0 #4a3a8555; }
+  .btn.alt { background:#fff; }
+  .sheet { position:relative; width:210mm; min-height:297mm; margin:0 auto 18px; padding:11mm 12mm 16mm; overflow:hidden; display:flex; flex-direction:column; gap:5mm;
+    background:linear-gradient(#b9a2f51f 1.5px,transparent 1.5px) 0 0/11mm 11mm, linear-gradient(90deg,#b9a2f51f 1.5px,transparent 1.5px) 0 0/11mm 11mm,
+      radial-gradient(circle at 6% 4%,#ffd9ea,transparent 40%), radial-gradient(circle at 96% 30%,#d5d2ff,transparent 45%), radial-gradient(circle at 8% 98%,#c9f2ea,transparent 42%), #f6f1ff; }
+  .box { padding:4.5mm 5mm; background:var(--panel); border:3px solid var(--ink); border-radius:8px; box-shadow:5px 5px 0 #4a3a8533; }
+  .box > h2 { font-size:15pt; font-weight:900; color:var(--deep); margin-bottom:2.5mm; }
+  .logos { display:flex; align-items:center; gap:10px; direction:ltr; padding:5px 10px; background:#fff; border:3px solid var(--ink); border-radius:8px; } .logos img { height:12mm; }
+  .foot { position:absolute; inset:auto 12mm 6mm; display:flex; justify-content:space-between; font-size:9pt; font-weight:700; color:var(--soft); }
+  .head { display:flex; justify-content:space-between; align-items:center; } .head > img { height:29mm; }
+  .hero { position:relative; min-height:73mm; padding:7mm 9mm; border:3px solid var(--deep); border-radius:10px; color:#fff; overflow:hidden; box-shadow:6px 6px 0 #4a3a8544;
+    background:linear-gradient(270deg,#1a1147 0 38%,#1a114788 66%,#1a114700 88%),url(/missions/aliens/preview-clean.webp) left 45%/cover no-repeat,#1a1147; }
+  .hero .k { display:inline-block; padding:1px 12px; background:var(--gold); color:var(--deep); border-radius:99px; font-weight:800; font-size:11pt; }
+  h1 { font-size:41pt; line-height:1.08; font-weight:900; margin:2.5mm 0 1mm; } .hero .s { font-size:16pt; font-weight:800; color:#7fe9ff; } .hero .by { margin-top:3mm; font-size:12pt; }
+  .hero > img { position:absolute; left:9mm; bottom:3mm; height:66mm; }
+  .facts { display:grid; grid-template-columns:repeat(4,1fr); gap:4mm; }
+  .facts div { padding:3mm 2mm; text-align:center; border:3px solid var(--ink); border-radius:8px; background:var(--c); color:var(--deep); font-size:9.5pt; line-height:1.35; box-shadow:4px 4px 0 #4a3a8533; }
+  .facts span { font-size:19pt; line-height:1.2; display:block; } .facts b { display:block; font-size:12.5pt; font-weight:900; }
+  .learn { display:grid; grid-template-columns:repeat(5,1fr); gap:3mm; margin-top:3mm; }
+  .learn li { text-align:center; font-size:9.3pt; line-height:1.35; padding:2mm 1mm; border-radius:6px; background:#f0e9ff; } .learn img { height:19mm; display:block; margin:0 auto 1mm; } .learn b { display:block; font-size:11.5pt; font-weight:900; color:var(--deep); }
+  .kit { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
+  .kit a { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-content:start; padding:2.4mm 3mm; border:2.5px solid var(--ink); border-radius:6px; background:#ffd3e8; color:var(--deep); text-decoration:none; line-height:1.3; }
+  .kit span { grid-row:span 2; font-size:17pt; } .kit b { font-weight:900; font-size:11pt; } .kit small { font-size:8.8pt; font-weight:600; }
+  .top { display:flex; align-items:center; gap:4mm; } .top h2 { flex:1; font-size:25pt; font-weight:900; line-height:1.1; color:var(--deep); } .top h2 span { margin-inline-end:8px; } .top > img { height:23mm; }
+  .flow { display:flex; flex-direction:column; gap:3mm; }
+  .flow li { display:flex; align-items:stretch; background:var(--panel); border:3px solid var(--ink); border-radius:8px; box-shadow:5px 5px 0 #4a3a8533; overflow:hidden; }
+  .flow .n { width:15mm; display:grid; place-items:center; font-size:23pt; font-weight:900; background:var(--c); color:var(--deep); border-inline-end:3px solid var(--ink); }
+  .flow .t { flex:1; padding:1.9mm 4.5mm; line-height:1.42; } .flow h3 { font-size:14pt; font-weight:900; color:var(--deep); } .flow small { display:inline-block; margin-top:1mm; padding:0 9px; border-radius:99px; background:#efe6ff; font-weight:700; font-size:9.5pt; }
+  .flow .m { width:17mm; display:flex; flex-direction:column; justify-content:center; text-align:center; font-size:9.5pt; line-height:1.2; border-inline-start:2.5px dashed #b9a2f5; } .flow .m b { font-size:20pt; font-weight:900; color:var(--deep); }
+  .note { font-size:9.5pt; color:var(--soft); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .tip { background:#fff3bf; } .grow { background:#d9f8e6; }
+  .code h2 em { font-style:normal; font-size:10pt; font-weight:700; color:var(--soft); display:block; }
+  .b { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-height:9mm; padding:1.2mm 4mm; margin-bottom:1px; border-radius:4px; color:#fff; font-weight:700; font-size:11.5pt; border:1px solid #0002; }
+  .b i { font-style:normal; background:#fff; color:#3b3560; border-radius:99px; padding:0 9px; font-size:10.5pt; } .b u { text-decoration:none; background:#59c059; padding:1px 16px; clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%); color:#fff; }
+  .ev { background:#ffbf00; color:#3b2b00; } .hat { border-radius:16px 16px 4px 4px; } .lo { background:#9966ff; } .va { background:#ff8c1a; } .mo { background:#4c97ff; } .so { background:#cf63cf; } .co { background:#ffab19; color:#3b2b00; }
+  .in { border-inline-start:5mm solid #ffab19; } .end { min-height:4mm; width:100%; }
+  .check { margin-top:2.5mm; padding:2mm 3mm; border-radius:6px; background:#d9f8e6; font-size:10.5pt; line-height:1.45; color:#1f5a46; }
+  .win { display:grid; grid-template-columns:1.15fr 1fr; gap:6mm; align-items:center; } .win img { width:100%; border:3px solid var(--deep); border-radius:8px; display:block; }
+  .ticks li { position:relative; padding-inline-start:8mm; margin-bottom:1.6mm; line-height:1.45; } .ticks li::before { content:''; position:absolute; inset-inline-start:0; top:.8mm; width:4.4mm; height:4.4mm; border:2.5px solid var(--ink); border-radius:3px; background:#fff; }
+  .say { font-size:11pt; line-height:1.6; } .say li { display:grid; grid-template-columns:27mm 1fr; gap:3mm; padding:1.7mm 0; border-top:2px dotted #b9a2f5; line-height:1.45; font-size:10.3pt; } .say li:first-child { border:0; } .say time { direction:ltr; text-align:center; align-self:start; background:var(--gold); color:var(--deep); border-radius:99px; font-weight:800; font-size:9.3pt; }
+  @page { size:A4; margin:0; }
+  @media print { body { background:#fff; } .bar { display:none; } .sheet { height:297mm; min-height:0; margin:0; break-after:page; } .sheet:last-of-type { break-after:auto; } }
+  @media screen and (max-width:820px) {
+    .sheet { width:auto; min-height:0; margin:0 8px 14px; padding:14px; } .foot { position:static; gap:12px; }
+    .facts,.kit,.two,.win { grid-template-columns:1fr 1fr; } .two,.win { grid-template-columns:1fr; } .learn { grid-template-columns:1fr 1fr; }
+    .top .logos { display:none; } .head > img { height:80px; } .logos img { height:32px; } h1 { font-size:32pt; } .hero > img { height:120px; left:8px; } .hero { padding:18px 18px 130px; } .top h2 { font-size:19pt; } .top > img { height:60px; } .say li { grid-template-columns:1fr; } .say time { width:120px; }
+  }
+</style>
+</head>
+<body>
+<div class="bar"><a class="btn" href="/missions/aliens/lesson-plan.pdf" download="תופסים חייזרים - מערך שיעור.pdf">⬇️ הורדה כ-PDF</a><button class="btn alt" onclick="print()">🖨️ הדפסה</button></div>
+
+<div class="sheet">
+  <div class="head"><img src="/brand/codarom-logo.webp" alt="קודרום"><div class="logos"><img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום"><img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום"></div></div>
+  <div class="hero"><span class="k">📘 מערך שיעור · סקראץ׳</span><h1>תופסים<br>חייזרים</h1><p class="s">משימה בחלל</p><p class="by">יוצרת הפעילות: חדוה נדב, תקשוב מחוז דרום</p><img src="/missions/aliens/alien5.webp" alt="חייזר ירוק"></div>
+  <div class="facts"><div style="--c:#ffd84d"><span>🏫</span><b>כיתות ד׳–ו׳</b>מתחילים</div><div style="--c:#9be7ff"><span>⏱️</span><b>40–45 דקות</b>שיעור אחד</div><div style="--c:#ffc9e3"><span>🧩</span><b>3 משימות</b>תכנות בבלוקים</div><div style="--c:#c9f1d6"><span>🏆</span><b>10 תפיסות</b>ומנצחים!</div></div>
+  <div class="box"><h2>🎯 מה נלמד?</h2><p>התלמידים בונים משחק שלם, ומשתמשים באירועים, תנועה, תלבושות, משתנה ניקוד ותנאי פשוט.</p>
+    <ul class="learn"><li><img src="/missions/aliens/alien1.webp" alt=""><b>אירועים</b>מה מפעיל את הקוד</li><li><img src="/missions/aliens/alien2.webp" alt=""><b>תנועה</b>קפיצה למיקום אקראי</li><li><img src="/missions/aliens/alien3.webp" alt=""><b>תלבושות</b>החייזר מחליף צורה</li><li><img src="/missions/aliens/alien4.webp" alt=""><b>משתנה</b>סופרים את הניקוד</li><li><img src="/missions/aliens/alien5.webp" alt=""><b>תנאי</b>הגענו ל-10? ניצחון!</li></ul></div>
+  <div class="box"><h2>🎒 מה בערכה? <small class="note">לחיצה פותחת את הקובץ</small></h2><div class="kit"><a href="https://drive.google.com/file/d/1Wtqov8IoTIT71nmtJZnu4YNHv9RtyzyI/view" target="_blank" rel="noopener"><span>🎮</span><b>משחק מלא למורה</b><small>להצגה ולהדגמה</small></a><a href="https://drive.google.com/file/d/1F6xPeczwMT3HtdPQiMA348wbV5OFkYMR/view" target="_blank" rel="noopener"><span>🧑‍🎓</span><b>קובץ לתלמידים</b><small>הדמויות, הרקעים, הצלילים והניקוד מוכנים. אין קוד</small></a><a href="https://drive.google.com/file/d/1-saKuyl56FpH0YaTNBF5ufH-a1I2q7xj/view" target="_blank" rel="noopener"><span>📊</span><b>מצגת הדרכה</b><small>חמישה שקפים</small></a><a href="https://drive.google.com/file/d/1WfFlVHhKs2DCBJGPcH5i4hbLtaFuNAxP/view" target="_blank" rel="noopener"><span>🎬</span><b>טריילר</b><small>כ-33 שניות</small></a><a href="https://drive.google.com/file/d/1z6n1-2iIOEaulGO9AtQvdoShSvFwfoSi/view" target="_blank" rel="noopener"><span>🕹️</span><b>הדגמת המשחק</b><small>21 שניות</small></a><a href="https://drive.google.com/file/d/17Ulnc8W6f6O0iVfBa4zebvQYEdDGK-Kn/view" target="_blank" rel="noopener"><span>🎥</span><b>סרטון בניית המשחק</b><small>דקה ו-33 שניות</small></a></div></div>
+  <div class="foot"><span>תופסים חייזרים · חדוה נדב, תקשוב מחוז דרום</span><span>שבוע קודרום · 1/4</span></div>
+</div>
+
+<div class="sheet">
+  <div class="top"><h2><span>🚀</span>מהלך השיעור</h2><img src="/missions/aliens/alien1.webp" alt=""><div class="logos"><img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום"><img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום"></div></div>
+  <ol class="flow"><li style="--c:#ffd84d"><div class="n">1</div><div class="t"><h3>פותחים בסיפור</h3><p>מציגים את <b>הטריילר</b> ואת <b>המשחק המלא</b>. משחקים סיבוב אחד יחד עם הכיתה.</p><small>🎬 טריילר · 🎮 משחק מלא</small></div><div class="m"><b>5</b>דק׳</div></li><li style="--c:#9be7ff"><div class="n">2</div><div class="t"><h3>נכנסים לסקראץ׳</h3><p>התלמידים נכנסים ל<b>בית הספר הווירטואלי</b> ← חשיבה מחשובית ורובוטיקה ← סקראץ׳. טוענים את <b>קובץ התלמידים</b> מהמחשב, בוחרים בדמות <b>החייזר</b> ובלשונית <b>קוד</b>.</p><small>📊 שקף 2 · 🧑‍🎓 קובץ לתלמידים</small></div><div class="m"><b>7</b>דק׳</div></li><li style="--c:#c9f1d6"><div class="n">3</div><div class="t"><h3>משימה 1: מתחילים את המשחק</h3><p>בונים את קוד <b>הדגל הירוק</b>. בודקים שהניקוד מתחיל באפס ושהחייזר מופיע במיקום אקראי.</p><small>📊 שקף 3</small></div><div class="m"><b>8</b>דק׳</div></li><li style="--c:#ffc9e3"><div class="n">4</div><div class="t"><h3>משימה 2: תופסים את החייזר</h3><p>בונים את <b>קוד הלחיצה</b>. בודקים שהחייזר נעלם, מחליף תלבושת ומיקום, וחוזר עם ניקוד מוגדל.</p><small>📊 שקף 4</small></div><div class="m"><b>12</b>דק׳</div></li><li style="--c:#ffd9b0"><div class="n">5</div><div class="t"><h3>משימה 3: מנצחים</h3><p>מחברים את <b>התנאי</b> מתחת לבלוק ״הצג״ שבקוד הלחיצה.</p><small>📊 שקף 5</small></div><div class="m"><b>7</b>דק׳</div></li><li style="--c:#dcd0ff"><div class="n">6</div><div class="t"><h3>בודקים וחוגגים</h3><p>10 לחיצות מציגות את <b>מסך הניצחון</b>. לחיצה נוספת על הדגל הירוק <b>מאפסת</b> את המשחק. מסכמים יחד.</p><small>🏆 מסך הניצחון</small></div><div class="m"><b>6</b>דק׳</div></li></ol>
+  <p class="note">⏱️ חלוקת הדקות היא הצעה. התאימו אותה לקצב הכיתה.</p>
+  <div class="two"><div class="box tip"><h2>🐢 צריכים עוד זמן?</h2><p>אפשר לסיים אחרי <b>משימה 2</b>. גם אז יש משחק שעובד!</p></div><div class="box grow"><h2>🌟 הרחבה</h2><p>את תנאי הניצחון, <b>משימה 3</b>, מוסיפים כהרחבה.</p></div></div>
+  <div class="foot"><span>תופסים חייזרים · חדוה נדב, תקשוב מחוז דרום</span><span>שבוע קודרום · 2/4</span></div>
+</div>
+
+<div class="sheet">
+  <div class="top"><h2><span>🧩</span>הקוד: שלוש משימות</h2><img src="/missions/aliens/alien3.webp" alt=""><div class="logos"><img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום"><img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום"></div></div>
+  <div class="two code">
+    <div class="box"><h2>1. מתחילים <em>על דמות החייזר · שקף 3</em></h2><div class="b ev hat">כאשר לוחצים על 🏁</div><div class="b lo">קבע רקע ל- <i>משחק</i></div><div class="b va">קבע ניקוד ל- <i>0</i></div><div class="b lo">קבע תלבושת ל- <i>חייזר כחול</i></div><div class="b mo">קפוץ אל <i>מיקום אקראי</i></div><div class="b lo">הצג</div><p class="check">✅ <b>בודקים:</b> הניקוד מתחיל באפס, והחייזר מופיע במיקום אקראי.</p></div>
+    <div class="box"><h2>2. תופסים <em>על דמות החייזר · שקף 4</em></h2><div class="b ev hat">כאשר לוחצים על דמות זו</div><div class="b lo">הסתר</div><div class="b va">שנה ניקוד ב- <i>1</i></div><div class="b so">התחל צליל <i>תפיסה</i></div><div class="b co">חכה <i>0.3</i> שניות</div><div class="b lo">התלבושת הבאה</div><div class="b mo">קפוץ אל <i>מיקום אקראי</i></div><div class="b lo">הצג</div><p class="check">✅ <b>בודקים:</b> החייזר נעלם, נוספת נקודה, והוא חוזר בתלבושת ובמיקום חדשים.</p></div>
+  </div>
+  <div class="box code"><h2>3. מנצחים <em>מתחת לבלוק ״הצג״ של משימה 2 · שקף 5</em></h2><div class="win"><div><div class="b co">אם <u>ניקוד = 10</u> אז</div><div class="in"><div class="b lo">הסתר</div><div class="b lo">קבע רקע ל- <i>ניצחון</i></div><div class="b so">נגן צליל <i>ניצחון</i> עד לסיומו</div><div class="b co">עצור <i>הכל</i></div></div><div class="b co end"></div></div><img src="/missions/aliens/victory.webp" alt="מסך הניצחון: כל הכבוד, תפסתם 10 חייזרים"></div><p class="check">✅ <b>בודקים:</b> אחרי 10 תפיסות מופיע מסך הניצחון. לחיצה על הדגל הירוק מתחילה משחק חדש.</p></div>
+  <div class="foot"><span>תופסים חייזרים · חדוה נדב, תקשוב מחוז דרום</span><span>שבוע קודרום · 3/4</span></div>
+</div>
+
+<div class="sheet">
+  <div class="top"><h2><span>🧑‍🏫</span>למורה</h2><img src="/missions/aliens/alien4.webp" alt=""><div class="logos"><img src="/brand/tikshuv-darom-2026.png" alt="תקשוב דרום"><img src="/brand/moe-darom.jpg" alt="משרד החינוך – מחוז הדרום"></div></div>
+  <div class="box tip"><h2>✅ לפני השיעור</h2><ul class="ticks"><li>פותחים את <b>המשחק המלא</b> בסביבת סקראץ׳ של משרד החינוך, ובודקים שהוא עובד שם.</li><li>מוודאים ש<b>קובץ התלמידים</b> זמין במחשבי התלמידים.</li><li>בודקים שהטריילר מוקרן ושומעים אותו היטב.</li></ul></div>
+  <div class="box"><h2>🎬 תסריט קריינות לטריילר <small class="note">כ-33 שניות</small></h2><p class="say">ברוכים הבאים לשבוע קוד דרום! בכוכב מסתורי מסתתרים חייזרים צבעוניים ומצחיקים. מוכנים למשימה? לחצו על החייזר! בכל תפיסה הוא משנה צורה, קופץ למקום חדש ומעניק לכם נקודה. הצלחתם לתפוס עשרה? כל הכבוד! בואו נלמד לתכנת את המשחק בעצמנו.<br>חדוה נדב, תקשוב מחוז דרום.</p></div>
+  <div class="box"><h2>🎥 תסריט קריינות לסרטון ההדרכה <small class="note">דקה ו-33 שניות</small></h2><ul class="say">
+    <li><time>00:00–00:07</time>ברוכים הבאים! היום נבנה את תופסים חייזרים, משימה בחלל.</li>
+    <li><time>00:07–00:24</time>היכנסו לבית הספר הווירטואלי, לסביבת חשיבה מחשובית ורובוטיקה. פתחו את סקראץ׳ וטענו את קובץ התלמידים. כל הדמויות, הרקעים והצלילים כבר בפנים. בחרו בדמות החייזר ובלשונית קוד.</li>
+    <li><time>00:24–00:42</time>התחילו בבלוק הדגל הירוק. בחרו רקע משחק. קבעו את הניקוד לאפס, בחרו את תלבושת החייזר הכחול, קפצו למיקום אקראי והציגו את הדמות.</li>
+    <li><time>00:42–01:08</time>עכשיו בנו את הקוד שמופעל בלחיצה על החייזר. הסתירו אותו, הוסיפו נקודה לניקוד והשמיעו את הצליל תפיסה. המתינו 0.3 שניות, עברו לתלבושת הבאה, קפצו למיקום אקראי והציגו שוב את החייזר.</li>
+    <li><time>01:08–01:28</time>מתחת לבלוק הצג הוסיפו תנאי: אם הניקוד שווה לעשר, הסתירו את החייזר, החליפו לרקע ניצחון, נגנו את צליל הניצחון עד לסיום ועצרו הכל. בדקו את המשחק.</li>
+    <li><time>01:28–01:33</time>כל הכבוד! לחיצה על הדגל הירוק מתחילה משחק חדש.</li></ul>
+    <p class="note">הסרטונים כוללים כיתובים ומוזיקה מקורית. הדגמת המשחק היא הדמיה, ולא צילום מסך מהסביבה הווירטואלית. לקריינות אנושית אפשר להשתמש בתסריטים שכאן.</p></div>
+  <div class="foot"><span>תופסים חייזרים · חדוה נדב, תקשוב מחוז דרום</span><span>שבוע קודרום · 4/4</span></div>
+</div>
+</body>
+</html>
