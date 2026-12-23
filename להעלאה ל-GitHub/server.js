@@ -101,6 +101,8 @@ const wall = createWall({
   dataDir: process.env.WALL_DIR || path.join(__dirname, 'data', 'wall'),
   maxTotalMb: Number(process.env.WALL_MAX_MB) || 500,
   moderators: (process.env.WALL_MODERATORS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  // The code that lets the wall's managers delete any post (at least 6 characters; empty = off)
+  adminCode: (process.env.WALL_ADMIN_CODE || '').trim(),
   // Pictures in the district's Google Drive folder (server/drive-apps-script.gs); empty = this disk
   drive: { url: process.env.WALL_DRIVE_URL, secret: process.env.WALL_DRIVE_SECRET },
   backup: createBackup(backupDrive, `${backupPrefix}codarom-wall-posts.json`),

@@ -15,6 +15,7 @@ const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 const express = require('express')
+const { keepInSync, clientIp } = require('./backup')
 
 const LIMITS = { name: 20, school: 50, title: 50, url: 500 }
 const MAX_GAMES = 1000
@@ -82,13 +83,14 @@ function createGames({ auth, dataDir, moderators, backup }) {
   }
 
   // After a new publish the disk is empty: take the games back from the copy in Google Drive (backup.js)
-  const loaded = (async () => {
-    const saved = await backup.load()
-    if (!Array.isArray(saved)) return
-    games = saved.filter((g) => g && typeof g.id === 'string' && typeof g.url === 'string' && typeof g.title === 'string')
-    await fs.promises.writeFile(gamesFile, JSON.stringify(games)).catch(() => {})
-    console.log(`[games] restored ${games.length} games from the Google Drive backup`)
-  })()
+  const sync = keepInSync({
+    backup,
+    label: 'games',
+    valid: (g) => g && typeof g.id === 'string' && typeof g.url === 'string' && typeof g.title === 'string',
+    get: () => games,
+    set: (list) => (games = list),
+    save: () => save(),
+  })
 
   let saving = Promise.resolve()
   const save = () => {
@@ -127,7 +129,7 @@ function createGames({ auth, dataDir, moderators, backup }) {
   const publicGame = ({ tokenHash, authorEmail, ...g }) => g
 
   const router = express.Router()
-  router.use('/games', (_req, _res, next) => loaded.then(() => next(), next))
+  router.use('/games', sync.ready)
   router.use('/games', express.json({ limit: '8kb' }))
 
   router.get('/games', (_req, res) => {
@@ -146,7 +148,7 @@ function createGames({ auth, dataDir, moderators, backup }) {
     if (games.some((g) => g.url === url)) return res.status(409).json({ error: 'exists' })
     if (games.length >= MAX_GAMES) return res.status(507).json({ error: 'full' })
     // Behind a hosting proxy (Render) the student's address is the first one in X-Forwarded-For
-    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip
+    const ip = clientIp(req)
     if (tooMany(ip)) return res.status(429).json({ error: 'rate' })
 
     const token = crypto.randomBytes(24).toString('hex')
@@ -172,6 +174,7 @@ function createGames({ auth, dataDir, moderators, backup }) {
     if (!game) return res.status(404).json({ error: 'missing' })
     if (!isAuthor(req, game) && !isModerator(req)) return res.status(403).json({ error: 'forbidden' })
     games = games.filter((g) => g !== game)
+    sync.removed(game.id)
     await save()
     res.json({ ok: true })
   })

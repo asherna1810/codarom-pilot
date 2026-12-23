@@ -13,7 +13,9 @@
  *
  * Editing and deleting are allowed to the post's author: the browser that made it (it holds the
  * secret token, sent as X-Wall-Token) or, with Google login on, the same school account from any
- * device. Moderators (WALL_MODERATORS) may delete any post.
+ * device. Any post may be deleted by moderators (WALL_MODERATORS, with Google login) and by whoever
+ * types the manager's code (WALL_ADMIN_CODE):
+ *   POST   /wall/admin              {code} -> { pass }, then sent as X-Wall-Admin
  *   GET    /wall/images/<file>      the pictures
  *   GET    /wall/files/<file>       the attached files (always downloaded, never shown in the browser)
  *
@@ -28,6 +30,7 @@ const fs = require('fs')
 const path = require('path')
 const express = require('express')
 const { createDrive } = require('./wallDrive')
+const { keepInSync, clientIp } = require('./backup')
 
 const MAX_IMAGES = 3
 const MAX_IMAGE_BYTES = 900 * 1024
@@ -35,6 +38,11 @@ const LIMITS = { name: 20, school: 50, authority: 40, title: 70, text: 700 }
 const MAX_POSTS = 2000
 const POSTS_PER_WINDOW = 8 // per IP address
 const WINDOW_MS = 10 * 60 * 1000
+const MIN_ADMIN_CODE = 6
+const PASS_MS = 8 * 60 * 60 * 1000
+const MAX_WRONG_CODES = 20 // per WRONG_WINDOW_MS, from everyone together
+const WRONG_WINDOW_MS = 15 * 60 * 1000
+const MOVE_MS = 5 * 60 * 1000
 const FILE_RE = /^[a-f0-9]{24}\.(jpg|png|webp)$/ // a picture on this server's disk
 const DRIVE_RE = /^drive-([A-Za-z0-9_-]{10,100})\.(jpg|png|webp)$/ // a picture in Google Drive (its file id)
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
@@ -117,7 +125,7 @@ function readLinks(list) {
 
 const hash = (token) => crypto.createHash('sha256').update(token).digest('hex')
 
-function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig, backup }) {
+function createWall({ auth, dataDir, maxTotalMb, moderators, adminCode, drive: driveConfig, backup }) {
   const drive = driveConfig && driveConfig.url && driveConfig.secret ? createDrive(driveConfig) : null
   if (drive) {
     drive
@@ -142,14 +150,17 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
   let usedBytes = posts.reduce((sum, p) => sum + (p.bytes || 0), 0)
 
   // After a new publish the disk is empty: take the posts back from the copy in Google Drive (backup.js)
-  const loaded = (async () => {
-    const saved = await backup.load()
-    if (!Array.isArray(saved)) return
-    posts = saved.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.images))
-    usedBytes = posts.reduce((sum, p) => sum + (p.bytes || 0), 0)
-    await fs.promises.writeFile(postsFile, JSON.stringify(posts)).catch(() => {})
-    console.log(`[wall] restored ${posts.length} posts from the Google Drive backup`)
-  })()
+  const sync = keepInSync({
+    backup,
+    label: 'wall',
+    valid: (p) => p && typeof p.id === 'string' && Array.isArray(p.images),
+    get: () => posts,
+    set: (list) => {
+      posts = list
+      usedBytes = posts.reduce((sum, p) => sum + (p.bytes || 0), 0)
+    },
+    save: () => save(),
+  })
 
   // Writes go one after another; each writes a temp file and renames it, so a crash never leaves half a file.
   let saving = Promise.resolve()
@@ -174,7 +185,18 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
   }
 
   const sessionOf = (req) => (auth.enabled ? auth.getSession(req.headers.cookie) : null)
+  // The wall's managers type a code (WALL_ADMIN_CODE) and get a pass for a few hours. Passes live in
+  // memory only: after a restart the code is typed again.
+  const codeHash = adminCode && adminCode.length >= MIN_ADMIN_CODE ? hash(adminCode) : null
+  if (adminCode && !codeHash) console.error(`[wall] WALL_ADMIN_CODE is too short (at least ${MIN_ADMIN_CODE} characters), ignoring it`)
+  const passes = new Map() // hash of the pass -> when it ends
+  let wrongCodes = [] // times of wrong codes, from anyone
+  const hasPass = (req) => {
+    const pass = String(req.headers['x-wall-admin'] || '')
+    return Boolean(pass) && (passes.get(hash(pass)) || 0) > Date.now()
+  }
   const isModerator = (req) => {
+    if (hasPass(req)) return true
     const s = sessionOf(req)
     return Boolean(s && moderators.includes(s.email))
   }
@@ -288,6 +310,50 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
       else if (FILE_RE.test(f)) fs.promises.unlink(path.join(imagesDir, f)).catch(() => {})
     }
   }
+  /**
+   * When Drive could not be reached, a picture or file stayed on this disk, which is wiped by the next
+   * publish: moves such leftovers to Drive once it answers again.
+   */
+  let moving = null
+  const moveToDrive = () => (moving ??= moveLeftovers().finally(() => (moving = null)))
+  async function moveLeftovers() {
+    if (!drive || !backup.enabled) return
+    let moved = 0
+    try {
+      for (const post of [...posts]) {
+        for (const f of post.images.filter((x) => FILE_RE.test(x))) {
+          const buf = await fs.promises.readFile(path.join(imagesDir, f)).catch(() => null)
+          if (!buf) continue
+          const [name] = await writeDrive([{ buf, ext: f.split('.').pop() }], post)
+          const i = post.images.indexOf(f)
+          if (i < 0 || !posts.includes(post)) {
+            removeFiles([name]) // removed meanwhile
+            continue
+          }
+          post.images[i] = name
+          post.sizes = { ...post.sizes, [name]: buf.length }
+          delete post.sizes[f]
+          moved++
+        }
+        for (const entry of (post.files || []).filter((x) => ATTACH_RE.test(x.file))) {
+          const buf = await fs.promises.readFile(path.join(filesDir, entry.file)).catch(() => null)
+          if (!buf) continue
+          const ext = entry.file.split('.').pop()
+          const id = await drive.save({ buf, mime: FILE_TYPES[ext].mime, name: `${post.school} · ${post.title} – ${entry.name}`.replace(/[\\/:*?"<>|]/g, '-'), description: post.name })
+          entry.file = `drive-${id}.${ext}`
+          moved++
+        }
+      }
+    } catch (err) {
+      console.error(`[wall] could not move leftovers to Drive yet: ${err.message}`)
+    }
+    if (moved) {
+      console.log(`[wall] moved ${moved} files from this disk to Drive`)
+      await save()
+    }
+  }
+  if (backup.enabled) sync.loaded.then(() => setInterval(moveToDrive, MOVE_MS).unref())
+
   const fileSize = (f, post) => {
     if (post.sizes && f in post.sizes) return post.sizes[f]
     try {
@@ -299,7 +365,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
 
   const router = express.Router()
   // Nothing is answered before the posts are back from the backup
-  router.use('/wall', (_req, _res, next) => loaded.then(() => next(), next))
+  router.use('/wall', sync.ready)
 
   // Pictures in Drive are shown through this server, so the folder itself is never exposed.
   router.get('/wall/images/:file', async (req, res, next) => {
@@ -352,6 +418,24 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
     }
   })
 
+  // The manager's code -> a pass that lets this browser delete any post
+  router.post('/wall/admin', express.json({ limit: '1kb' }), (req, res) => {
+    if (!codeHash) return res.status(404).json({ error: 'adminOff' })
+    const now = Date.now()
+    wrongCodes = wrongCodes.filter((t) => now - t < WRONG_WINDOW_MS)
+    if (wrongCodes.length >= MAX_WRONG_CODES) return res.status(429).json({ error: 'codeRate' })
+    const code = typeof req.body?.code === 'string' ? req.body.code.trim() : ''
+    if (!crypto.timingSafeEqual(Buffer.from(hash(code)), Buffer.from(codeHash))) {
+      wrongCodes.push(now)
+      return res.status(403).json({ error: 'code' })
+    }
+    for (const [key, end] of passes) if (end <= now) passes.delete(key)
+    const pass = crypto.randomBytes(24).toString('hex')
+    passes.set(hash(pass), now + PASS_MS)
+    console.log('[wall] a manager signed in with the code')
+    res.json({ pass })
+  })
+
   router.get('/wall/posts', (req, res) => {
     res.json({
       posts: posts.map((p) => publicPost(p, req)),
@@ -366,7 +450,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
   router.post('/wall/posts', express.json({ limit: '50mb' }), async (req, res) => {
     const session = sessionOf(req)
     if (auth.enabled && !session) return res.status(401).json({ error: 'login' })
-    if (tooMany(req.ip)) return res.status(429).json({ error: 'rate' })
+    if (tooMany(clientIp(req))) return res.status(429).json({ error: 'rate' })
     if (posts.length >= MAX_POSTS) return res.status(507).json({ error: 'full' })
 
     const body = req.body && typeof req.body === 'object' ? req.body : {}
@@ -488,7 +572,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
   router.post('/wall/posts/:id/like', async (req, res) => {
     const post = posts.find((p) => p.id === req.params.id)
     if (!post) return res.status(404).json({ error: 'missing' })
-    const key = `${req.ip}:${post.id}`
+    const key = `${clientIp(req)}:${post.id}`
     if (!liked.has(key)) {
       liked.set(key, true)
       post.likes += 1
@@ -504,6 +588,7 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
     const own = isAuthor(req, post)
     if (!own && !isModerator(req)) return res.status(403).json({ error: 'forbidden' })
     posts.splice(i, 1)
+    sync.removed(post.id)
     usedBytes -= post.bytes || 0
     await save()
     removeFiles(post.images)
@@ -514,7 +599,10 @@ function createWall({ auth, dataDir, maxTotalMb, moderators, drive: driveConfig,
 
   return {
     router,
-    flush: () => backup.flush(),
+    flush: async () => {
+      await moveToDrive()
+      await backup.flush()
+    },
     stats: () => ({ posts: posts.length, megabytes: +(usedBytes / 1048576).toFixed(1), pictures: drive ? 'google-drive' : 'disk' }),
   }
 }
